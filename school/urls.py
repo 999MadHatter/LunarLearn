@@ -7,15 +7,20 @@ urlpatterns = [
     path('health/', views.health, name='health'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('signup/', views.signup_view, name='signup'),
+    # Public student signup disabled — teachers create accounts
+    path('signup/', views.signup_disabled, name='signup'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
+    path('catalog/', views_extra.catalog, name='catalog'),
 
     path('classroom/', views_extra.classroom, name='classroom'),
     path('tools/', views_extra.tools, name='tools'),
     path('chatroom/', views_extra.chatroom, name='chatroom'),
     path('scores/', views_extra.my_scores, name='my_scores'),
     path('settings/', views_extra.settings_view, name='settings'),
+
+    path('teacher/students/new/', views_extra.teacher_create_student, name='teacher_create_student'),
+    path('teacher/claim/', views_extra.claim_sections, name='claim_sections'),
 
     path('section/<int:section_id>/', views.student_section_detail, name='student_section_detail'),
     path('swap/request/', views.request_swap, name='request_swap'),
