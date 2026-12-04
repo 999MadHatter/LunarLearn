@@ -4,39 +4,15 @@
 <div class="topbar">
   <div class="greeting">
     <h1>Tools</h1>
-    <p>Helpers for class — calculator, timer, and more coming.</p>
+    <p>Calculator, timer, and notepad — yours only, in this browser.</p>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <a class="tool-tile" href="#calc">
-      <i class="bi bi-calculator"></i>
-      <div class="fw-semibold mt-2">Calculator</div>
-      <div class="small" style="color:var(--muted);">Quick math</div>
-    </a>
-  </div>
-  <div class="col-6 col-md-3">
-    <a class="tool-tile" href="#timer">
-      <i class="bi bi-clock-history"></i>
-      <div class="fw-semibold mt-2">Study timer</div>
-      <div class="small" style="color:var(--muted);">Focus sessions</div>
-    </a>
-  </div>
-  <div class="col-6 col-md-3">
-    <a class="tool-tile" href="{% url 'classroom' %}">
-      <i class="bi bi-easel2"></i>
-      <div class="fw-semibold mt-2">Classroom</div>
-      <div class="small" style="color:var(--muted);">Your courses</div>
-    </a>
-  </div>
-  <div class="col-6 col-md-3">
-    <a class="tool-tile" href="{% url 'chatroom' %}">
-      <i class="bi bi-chat-dots"></i>
-      <div class="fw-semibold mt-2">Chatroom</div>
-      <div class="small" style="color:var(--muted);">School chat</div>
-    </a>
-  </div>
+  <div class="col-6 col-md-3"><a class="tool-tile" href="#calc"><i class="bi bi-calculator"></i><div class="fw-semibold mt-2">Calculator</div></a></div>
+  <div class="col-6 col-md-3"><a class="tool-tile" href="#timer"><i class="bi bi-clock-history"></i><div class="fw-semibold mt-2">Study timer</div></a></div>
+  <div class="col-6 col-md-3"><a class="tool-tile" href="#notes"><i class="bi bi-journal-text"></i><div class="fw-semibold mt-2">Notepad</div></a></div>
+  <div class="col-6 col-md-3"><a class="tool-tile" href="{% url 'classroom' %}"><i class="bi bi-easel2"></i><div class="fw-semibold mt-2">Classroom</div></a></div>
 </div>
 
 <div class="row g-3">
@@ -68,24 +44,29 @@
         </div>
       </div>
     </div>
-  </div>
-  <div class="col-md-6">
-    <div class="card-dark" id="timer">
+    <div class="card-dark mt-3" id="timer">
       <h2 class="h6 mb-3">Study timer</h2>
-      <div class="text-center py-3">
-        <div id="timerDisplay" style="font-size:3rem;font-weight:800;letter-spacing:0.04em;">25:00</div>
-        <div class="small mb-3" style="color:var(--muted);">Pomodoro-style focus</div>
-        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+      <div class="text-center py-2">
+        <div id="timerDisplay" style="font-size:2.75rem;font-weight:800;">25:00</div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 my-3">
           <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(15)">15m</button>
           <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(25)">25m</button>
           <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(45)">45m</button>
           <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(60)">60m</button>
         </div>
-        <div class="d-flex justify-content-center gap-2">
-          <button type="button" class="btn-accent" id="timerStartBtn" onclick="toggleTimer()">Start</button>
-          <button type="button" class="btn-ghost-dark" onclick="resetTimer()">Reset</button>
-        </div>
+        <button type="button" class="btn-accent" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+        <button type="button" class="btn-ghost-dark" onclick="resetTimer()">Reset</button>
       </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark" id="notes" style="min-height:100%;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">Notepad</h2>
+        <button type="button" class="btn-ghost-dark btn-sm" onclick="clearNotes()">Clear</button>
+      </div>
+      <textarea id="notepad" rows="18" class="form-control" placeholder="Scratch notes, formulas, reminders… saved on this device only."></textarea>
+      <p class="small mt-2 mb-0" style="color:var(--muted);">Saved automatically in your browser (not sent to the school server).</p>
     </div>
   </div>
 </div>
@@ -102,25 +83,19 @@ function calcBack() { expr = expr.slice(0, -1); show(); }
 function calcEq() {
   try {
     const safe = expr.replace(/[^0-9+\-*/%.()]/g, '');
-    const result = Function('"use strict"; return (' + safe + ')')();
-    expr = String(result);
+    expr = String(Function('"use strict"; return (' + safe + ')')());
   } catch (e) { expr = 'Error'; }
   show();
 }
-
 let totalSec = 25 * 60, left = totalSec, tick = null, running = false;
 const tDisp = document.getElementById('timerDisplay');
 const tBtn = document.getElementById('timerStartBtn');
-function fmt(s) {
-  const m = Math.floor(s / 60), r = s % 60;
-  return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
-}
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
 function renderT() { tDisp.textContent = fmt(left); }
 function setTimer(mins) { resetTimer(); totalSec = mins * 60; left = totalSec; renderT(); }
 function toggleTimer() {
-  if (running) {
-    clearInterval(tick); running = false; tBtn.textContent = 'Start';
-  } else {
+  if (running) { clearInterval(tick); running = false; tBtn.textContent = 'Start'; }
+  else {
     running = true; tBtn.textContent = 'Pause';
     tick = setInterval(() => {
       if (left <= 0) { clearInterval(tick); running = false; tBtn.textContent = 'Start'; tDisp.textContent = 'Done!'; return; }
@@ -130,5 +105,10 @@ function toggleTimer() {
 }
 function resetTimer() { clearInterval(tick); running = false; left = totalSec; tBtn.textContent = 'Start'; renderT(); }
 renderT();
+
+const pad = document.getElementById('notepad');
+pad.value = localStorage.getItem('subject_notepad') || '';
+pad.addEventListener('input', () => localStorage.setItem('subject_notepad', pad.value));
+function clearNotes() { pad.value = ''; localStorage.removeItem('subject_notepad'); }
 </script>
 {% endblock %}
