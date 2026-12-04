@@ -1,5 +1,6 @@
 """
-Django settings for Subject (Anderson Preparatory Academy learning platform).
+Django settings for Subject (Anderson Preparatory Academy).
+Tuned for Wasmer Edge + local development.
 """
 
 from pathlib import Path
@@ -10,8 +11,10 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-fallback-only-for-dev')
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-dev-only-change-me')
+# Default True so we can see real errors on Wasmer until stable; set DJANGO_DEBUG=False later
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+
 ALLOWED_HOSTS = [h.strip() for h in os.getenv(
     'DJANGO_ALLOWED_HOSTS',
     'localhost,127.0.0.1,.wasmer.app,.wasmer.dev,lunarlearn.wasmer.app'
@@ -57,12 +60,29 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.getenv('DATABASE_PATH', str(BASE_DIR / 'db.sqlite3')),
+# ---------------------------------------------------------------------------
+# Database: use Wasmer managed MySQL if DB_* env vars exist, else SQLite in /tmp
+# ---------------------------------------------------------------------------
+if os.getenv('DB_HOST'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DB_NAME', ''),
+            'USER': os.environ.get('DB_USERNAME', ''),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ['DB_HOST'],
+            'PORT': os.environ.get('DB_PORT', ''),
+        }
     }
-}
+else:
+    # /tmp is writable on Wasmer Edge; app dir may be read-only
+    db_path = os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': db_path,
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -79,18 +99,13 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-# Simpler storage: avoids 500 if manifest is missing after collectstatic
 STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
-    'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-    },
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
 }
 
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', '/tmp/subject_media'))
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
