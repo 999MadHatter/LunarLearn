@@ -1,14 +1,14 @@
 from django.urls import path
 from . import views
 from . import views_extra
+from .signup_disabled import signup_disabled
 
 urlpatterns = [
     path('', views.home, name='home'),
     path('health/', views.health, name='health'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    # Public student signup disabled — teachers create accounts
-    path('signup/', views.signup_disabled, name='signup'),
+    path('signup/', signup_disabled, name='signup'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
     path('catalog/', views_extra.catalog, name='catalog'),
