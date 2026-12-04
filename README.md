@@ -1,70 +1,53 @@
-# Subject – Anderson Preparatory Academy Learning Platform
+# Subject — Anderson Preparatory Academy
 
-Web-based learning platform for grades 9–12 (Django).
+Web learning platform for APA (grades 9–12). Subject-style UX, Django backend.
 
-Originally called LunarLearn. Product name: **Subject**.
+## Live
 
-## Local development
+https://lunarlearn.wasmer.app/
+
+## Features (current)
+
+- Student shell: sidebar, home, classroom stream, tools (calculator), scores, settings
+- Moderated school chatroom (hide messages, rate limit, no links)
+- Teacher: claim sections, create students, enroll by username, stream posts, assignments, grading
+- Elective swap requests (deny = refund chance)
+- Course catalog (public)
+- Google Meet links on sections
+- Public signup disabled — teachers create accounts
+- Setup links (DEBUG only): `/setup/make-me-teacher/`, `/setup/make-me-admin/`, `/setup/seed-demo/`
+
+## Stack
+
+- Python + Django (`config` project, `school` app)
+- Templates + Bootstrap icons + custom Subject dark theme
+- SQLite on Wasmer `/tmp` (dev) or **Supabase Postgres** via `DATABASE_URL`
+
+## Supabase
+
+Set on Wasmer Environment Variables:
+
+```
+DATABASE_URL=postgresql://postgres.[ref]:[password]@....pooler.supabase.com:6543/postgres
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=lunarlearn.wasmer.app,.wasmer.app
+CSRF_TRUSTED_ORIGINS=https://lunarlearn.wasmer.app
+DJANGO_SECRET_KEY=long-random-string
+```
+
+First request runs migrations automatically.
+
+## Local
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env and set a long random DJANGO_SECRET_KEY
-
 python manage.py migrate
+python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/
+## Safety
 
-### Sample accounts (after you load sample data or create them)
-
-| Username | Password         | Role    |
-|----------|------------------|---------|
-| admin    | adminpass123     | Admin   |
-| msmith   | teacherpass123   | Teacher |
-| jdoe     | studentpass123   | Student |
-
-**Change these passwords before real use.**
-
-## Deploying (Wasmer / Anybuild)
-
-1. Push **all** project files to the GitHub repo (see commands below).
-2. Set these environment variables in the deployment dashboard:
-   - `DJANGO_SECRET_KEY` = a long random string
-   - `DJANGO_DEBUG` = `False`
-   - `DJANGO_ALLOWED_HOSTS` = your domain (or `*` temporarily)
-3. Redeploy. Anybuild should now detect the Python / Django provider because of `requirements.txt` + `pyproject.toml` + `Anybuild` file.
-
-### Important files for detection
-
-- `requirements.txt` – tells Anybuild this is a Python project
-- `pyproject.toml` – extra signal
-- `Anybuild` – explicit Django + gunicorn configuration
-- `manage.py` + `config/wsgi.py` – standard Django layout
-
-## Project layout
-
-```
-├── config/          # Django project (settings, urls, wsgi)
-├── school/          # Main app (models, views, forms, admin)
-├── templates/       # HTML templates
-├── static/          # Optional static assets
-├── media/           # Uploaded files (avatars, submissions)
-├── manage.py
-├── requirements.txt
-├── pyproject.toml
-├── Anybuild
-├── .env.example
-└── .gitignore
-```
-
-## Phase status
-
-- [x] Phase 2 – Core school features
-- [ ] Phase 3 – Projects with tiers, quizzes, progress, skips
-- [ ] Phase 4 – Chatrooms, points/badges, games, avatars
-- [ ] Phase 5 – Live Google Meet sessions, lab kits
-- [ ] Phase 6 – Privacy review, tests, deployment hardening
+Built for minors: role checks server-side, teacher-created accounts, chat moderation, no public self-signup.
