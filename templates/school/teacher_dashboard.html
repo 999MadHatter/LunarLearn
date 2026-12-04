@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Teacher dashboard</h1>
+    <p class="text-secondary mb-0">Your sections{% if unread_count %} <span class="badge bg-danger ms-2">{{ unread_count }} unread</span>{% endif %}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'create_assignment' %}" class="btn btn-subject btn-sm">New assignment</a>
+    <a href="{% url 'create_lesson' %}" class="btn btn-ghost btn-sm">New lesson</a>
+    <a href="{% url 'create_announcement' %}" class="btn btn-ghost btn-sm">Announce</a>
+    <a href="{% url 'inbox' %}" class="btn btn-ghost btn-sm"><i class="bi bi-envelope"></i></a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card-subject p-4">
+      <h2 class="h6 fw-bold mb-3">My sections</h2>
+      {% if sections %}
+      <div class="list-group list-group-flush">
+        {% for s in sections %}
+        <a href="{% url 'section_roster' s.id %}" class="list-group-item list-group-item-action border-0 px-0 py-3 d-flex justify-content-between">
+          <div>
+            <div class="fw-semibold">{{ s.course.code }} · {{ s.name }}</div>
+            <div class="text-secondary small">{{ s.semester.name }} · {{ s.enrolled_count }} students</div>
+          </div>
+          <i class="bi bi-chevron-right text-secondary"></i>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary small mb-0">No sections assigned yet. An admin can assign you in the admin panel.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-subject p-4 mb-3">
+      <h2 class="h6 fw-bold mb-3">Pending elective swaps</h2>
+      {% for swap in pending_swaps %}
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <div class="fw-semibold small">{{ swap.student.get_full_name|default:swap.student.username }}</div>
+          <div class="text-secondary small">{{ swap.from_section.course.code }} → {{ swap.to_section.course.code }}</div>
+        </div>
+        <a href="{% url 'review_swap' swap.id %}" class="btn btn-subject btn-sm">Review</a>
+      </div>
+      {% empty %}
+      <p class="text-secondary small mb-0">No pending swaps.</p>
+      {% endfor %}
+    </div>
+    <div class="card-subject p-4">
+      <h2 class="h6 fw-bold mb-3">Needs grading</h2>
+      {% for sub in ungraded %}
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="fw-semibold small">{{ sub.assignment.title }}</div>
+          <div class="text-secondary small">{{ sub.student.get_full_name|default:sub.student.username }}</div>
+        </div>
+        <a href="{% url 'grade_submission' sub.id %}" class="btn btn-ghost btn-sm">Grade</a>
+      </div>
+      {% empty %}
+      <p class="text-secondary small mb-0">All caught up.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
