@@ -110,6 +110,7 @@ def student_dashboard(request):
         "current_sem": current_sem,
         "unread_count": unread,
         "role": "student",
+        "nav": "home",
     })
 
 
@@ -160,6 +161,7 @@ def student_section_detail(request, section_id):
         "assignments": assignments,
         "submissions": submissions,
         "announcements": announcements,
+        "nav": "classroom",
     })
 
 
@@ -314,7 +316,7 @@ def inbox(request):
     messages_list = Message.objects.filter(recipient=request.user).select_related(
         "sender"
     ).order_by("-sent_at")[:50]
-    return render(request, "school/inbox.html", {"messages_list": messages_list})
+    return render(request, "school/inbox.html", {"messages_list": messages_list, "nav": "messages"})
 
 
 @login_required
@@ -323,7 +325,7 @@ def view_message(request, message_id):
     if not msg.is_read:
         msg.is_read = True
         msg.save(update_fields=["is_read"])
-    return render(request, "school/view_message.html", {"msg": msg})
+    return render(request, "school/view_message.html", {"msg": msg, "nav": "messages"})
 
 
 @login_required
@@ -335,7 +337,7 @@ def send_message(request):
         msg.save()
         messages.success(request, "Message sent.")
         return redirect("inbox")
-    return render(request, "school/send_message.html", {"form": form})
+    return render(request, "school/send_message.html", {"form": form, "nav": "messages"})
 
 
 @login_required
@@ -347,8 +349,12 @@ def seed_demo_view(request):
         return HttpResponseForbidden("Seed disabled when DEBUG is False.")
     out = StringIO()
     call_command("seed_demo", stdout=out)
-    messages.success(
-        request,
-        "Demo data loaded. Log in as student1 / StudentDemo1! or teacher1 / TeacherDemo1!",
-    )
+    # Also enroll the logged-in student in the demo sections
+    Profile.objects.get_or_create(user=request.user, defaults={"role": "student"})
+    for section in Section.objects.filter(semester__is_current=True):
+        Enrollment.objects.get_or_create(
+            student=request.user, section=section, defaults={"is_active": True}
+        )
+        Enrollment.objects.filter(student=request.user, section=section).update(is_active=True)
+    messages.success(request, "Demo courses loaded into your account!")
     return redirect("dashboard")
