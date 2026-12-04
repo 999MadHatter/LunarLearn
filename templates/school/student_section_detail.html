@@ -1,55 +1,67 @@
-{% extends "base.html" %}
+{% extends "school/student_base.html" %}
 {% block title %}{{ section.course.code }}{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <a href="{% url 'dashboard' %}" class="text-decoration-none small text-secondary"><i class="bi bi-arrow-left"></i> Dashboard</a>
-  <h1 class="h3 fw-bold mt-2 mb-1">{{ section.course.code }} · {{ section.course.title }}</h1>
-  <p class="text-secondary mb-0">{{ section.name }}{% if section.teacher %} · {{ section.teacher.get_full_name|default:section.teacher.username }}{% endif %}</p>
+<div class="topbar">
+  <div class="greeting">
+    <a href="{% url 'classroom' %}" class="small" style="color:var(--muted);text-decoration:none;"><i class="bi bi-arrow-left"></i> Classroom</a>
+    <h1 class="mt-2">{{ section.course.title }}</h1>
+    <p>{{ section.course.code }} · {{ section.name }}{% if section.teacher %} · {{ section.teacher.get_full_name|default:section.teacher.username }}{% endif %}</p>
+  </div>
   {% if section.meet_url %}
-  <a href="{{ section.meet_url }}" target="_blank" rel="noopener" class="btn btn-subject btn-sm mt-3">
+  <a href="{{ section.meet_url }}" target="_blank" rel="noopener" class="btn-accent">
     <i class="bi bi-camera-video"></i> Join Google Meet
   </a>
   {% endif %}
 </div>
+
 <div class="row g-3">
-  <div class="col-lg-7">
-    <div class="card-subject p-4 mb-3">
-      <h2 class="h6 fw-bold mb-3">Lessons</h2>
-      {% for lesson in lessons %}
-      <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
-        <div class="fw-semibold">{{ lesson.title }}</div>
-        <div class="text-secondary small">{{ lesson.content|truncatewords:40 }}</div>
+  <div class="col-lg-8">
+    <div class="card-dark mb-3">
+      <h2 class="h6 mb-3">Stream</h2>
+      {% for a in announcements %}
+      <div class="mb-3 pb-3" style="border-bottom:1px solid var(--border);">
+        <div class="d-flex justify-content-between">
+          <span class="fw-semibold">{{ a.title }}</span>
+          <span class="small" style="color:var(--muted);">{{ a.created_at|date:"M j" }}</span>
+        </div>
+        <div class="small mt-1" style="color:var(--muted);white-space:pre-wrap;">{{ a.body }}</div>
       </div>
       {% empty %}
-      <p class="text-secondary small mb-0">No lessons published yet.</p>
+      <p class="small" style="color:var(--muted);">No posts yet from your teacher.</p>
       {% endfor %}
     </div>
-    <div class="card-subject p-4">
-      <h2 class="h6 fw-bold mb-3">Assignments</h2>
+
+    <div class="card-dark mb-3">
+      <h2 class="h6 mb-3">Classwork</h2>
       {% for a in assignments %}
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
           <div class="fw-semibold">{{ a.title }}</div>
-          <div class="text-secondary small">Due {{ a.due_date|date:"M j, Y g:i A" }} · {{ a.max_points }} pts</div>
+          <div class="small" style="color:var(--muted);">Due {{ a.due_date|date:"M j, Y g:i A" }} · {{ a.max_points }} pts</div>
         </div>
-        <a href="{% url 'submit_assignment' a.id %}" class="btn btn-subject btn-sm">Submit</a>
+        <a href="{% url 'submit_assignment' a.id %}" class="btn-accent btn-sm">Open</a>
       </div>
       {% empty %}
-      <p class="text-secondary small mb-0">No assignments yet.</p>
+      <p class="small mb-0" style="color:var(--muted);">No assignments yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-dark">
+      <h2 class="h6 mb-3">Lessons</h2>
+      {% for lesson in lessons %}
+      <div class="mb-3 pb-2" style="border-bottom:1px solid var(--border);">
+        <div class="fw-semibold">{{ lesson.title }}</div>
+        <div class="small" style="color:var(--muted);">{{ lesson.content|truncatewords:40 }}</div>
+      </div>
+      {% empty %}
+      <p class="small mb-0" style="color:var(--muted);">No lessons published.</p>
       {% endfor %}
     </div>
   </div>
-  <div class="col-lg-5">
-    <div class="card-subject p-4">
-      <h2 class="h6 fw-bold mb-3">Section announcements</h2>
-      {% for a in announcements %}
-      <div class="mb-3">
-        <div class="fw-semibold small">{{ a.title }}</div>
-        <div class="text-secondary small">{{ a.body|truncatewords:25 }}</div>
-      </div>
-      {% empty %}
-      <p class="text-secondary small mb-0">None yet.</p>
-      {% endfor %}
+  <div class="col-lg-4">
+    <div class="card-dark">
+      <h2 class="h6 mb-2">About</h2>
+      <p class="small" style="color:var(--muted);">{{ section.course.description|default:"Course materials and live sessions live here." }}</p>
     </div>
   </div>
 </div>
