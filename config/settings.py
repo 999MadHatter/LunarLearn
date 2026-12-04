@@ -12,7 +12,6 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-dev-only-change-me')
-# Default True so we can see real errors on Wasmer until stable; set DJANGO_DEBUG=False later
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv(
@@ -27,7 +26,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'school',
+    'school.apps.SchoolConfig',
 ]
 
 MIDDLEWARE = [
@@ -60,9 +59,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# ---------------------------------------------------------------------------
-# Database: use Wasmer managed MySQL if DB_* env vars exist, else SQLite in /tmp
-# ---------------------------------------------------------------------------
 if os.getenv('DB_HOST'):
     DATABASES = {
         'default': {
@@ -75,7 +71,6 @@ if os.getenv('DB_HOST'):
         }
     }
 else:
-    # /tmp is writable on Wasmer Edge; app dir may be read-only
     db_path = os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3')
     DATABASES = {
         'default': {
