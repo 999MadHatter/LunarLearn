@@ -1,0 +1,20 @@
+{% extends "school/student_base.html" %}
+{% block title %}Claim classes{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting"><h1>Claim classes</h1><p>APA sections you teach — assign yourself as the teacher.</p></div>
+</div>
+<div class="card-dark">
+  {% for s in open_sections %}
+  <form method="post" class="d-flex justify-content-between align-items-center mb-3">{% csrf_token %}
+    <div>
+      <div class="fw-semibold">{{ s.course.code }} · {{ s.name }}</div>
+      <div class="small" style="color:var(--muted);">{{ s.semester.name }}{% if s.teacher %} · currently {{ s.teacher.username }}{% else %} · unassigned{% endif %}</div>
+    </div>
+    <button class="btn-accent btn-sm" name="section_id" value="{{ s.id }}" type="submit">Claim</button>
+  </form>
+  {% empty %}
+  <p class="mb-0" style="color:var(--muted);">No open sections. Ask an admin to create courses/sections first, or load demo data.</p>
+  {% endfor %}
+</div>
+{% endblock %}
