@@ -1,13 +1,16 @@
-# Subject (Django) on Wasmer
+# Subject (Django) on Wasmer Edge
+# Gunicorn fails on WASIX (no socket.AF_UNIX). Use uvicorn instead.
+
 load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
 
 config = python_config(
     schema = 1,
     python_version = "3.13",
     python_framework = "django",
+    asgi_application = "config.asgi.application",
     wsgi_application = "config.wsgi.application",
     commands = {
-        "start": "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1",
+        "start": "uvicorn config.asgi:application --host 0.0.0.0 --port $PORT",
     },
 )
 
