@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from . import views_extra
 from .signup_disabled import signup_disabled
+from . import setup_views
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -11,6 +12,8 @@ urlpatterns = [
     path('signup/', signup_disabled, name='signup'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
+    path('setup/make-me-teacher/', setup_views.make_me_teacher, name='make_me_teacher'),
+    path('setup/make-me-admin/', setup_views.make_me_admin, name='make_me_admin'),
     path('catalog/', views_extra.catalog, name='catalog'),
 
     path('classroom/', views_extra.classroom, name='classroom'),
@@ -21,6 +24,7 @@ urlpatterns = [
 
     path('teacher/students/new/', views_extra.teacher_create_student, name='teacher_create_student'),
     path('teacher/claim/', views_extra.claim_sections, name='claim_sections'),
+    path('teacher/section/<int:section_id>/enroll/', setup_views.enroll_student, name='enroll_student'),
 
     path('section/<int:section_id>/', views.student_section_detail, name='student_section_detail'),
     path('swap/request/', views.request_swap, name='request_swap'),

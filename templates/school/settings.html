@@ -27,6 +27,13 @@
     <div class="fw-semibold">{{ grade }}</div>
   </div>
   {% endif %}
-  <a href="{% url 'logout' %}" class="btn btn-ghost-dark">Log out</a>
+  <a href="{% url 'logout' %}" class="btn-ghost-dark">Log out</a>
+
+  {% if role == 'student' %}
+  <hr style="border-color:var(--border);margin:1.25rem 0;">
+  <p class="small" style="color:var(--muted);">Setup (only while the site is in debug mode):</p>
+  <a href="{% url 'make_me_teacher' %}" class="btn-accent btn-sm">Become a teacher</a>
+  <a href="{% url 'make_me_admin' %}" class="btn-ghost-dark btn-sm">Become admin</a>
+  {% endif %}
 </div>
 {% endblock %}
