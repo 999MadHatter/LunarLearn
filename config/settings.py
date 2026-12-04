@@ -1,7 +1,6 @@
 """
 Django settings for Subject (Anderson Preparatory Academy).
-Wasmer Edge uses SQLite in /tmp. Optional Postgres later via DATABASE_URL
-when the host supports psycopg (not required to boot).
+Wasmer uses SQLite in /tmp. Migrate middleware MUST run before sessions.
 """
 from pathlib import Path
 import os
@@ -31,16 +30,18 @@ INSTALLED_APPS = [
     'school.apps.SchoolConfig',
 ]
 
+# EnsureMigratedMiddleware MUST be before SessionMiddleware.
+# On Wasmer, /tmp SQLite is often empty after redeploy; sessions need django_session.
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'school.middleware.EnsureMigratedMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'school.middleware.EnsureMigratedMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -62,14 +63,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Default: SQLite (works on Wasmer). Only use Postgres if explicitly enabled
-# and the driver is importable (psycopg is optional / not on wasix).
 USE_POSTGRES = os.getenv('USE_POSTGRES', '').lower() in ('1', 'true', 'yes')
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
 if USE_POSTGRES and DATABASE_URL:
     try:
-        import dj_database_url  # optional
+        import dj_database_url
         DATABASES = {
             'default': dj_database_url.parse(
                 DATABASE_URL, conn_max_age=600, ssl_require=True

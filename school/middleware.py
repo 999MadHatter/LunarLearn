@@ -1,4 +1,7 @@
-"""Auto-migrate on first request if tables are missing (Wasmer /tmp SQLite)."""
+"""
+Auto-migrate on first request when SQLite has no tables.
+Must run BEFORE SessionMiddleware (django_session required).
+"""
 
 
 class EnsureMigratedMiddleware:
@@ -13,11 +16,11 @@ class EnsureMigratedMiddleware:
             try:
                 from django.db import connection
                 tables = connection.introspection.table_names()
-                if 'auth_user' not in tables:
+                if 'django_session' not in tables or 'auth_user' not in tables:
                     from django.core.management import call_command
-                    call_command('migrate', interactive=False, run_syncdb=True, verbosity=0)
+                    call_command('migrate', interactive=False, verbosity=0)
             except Exception as e:
-                print(f'[subject] auto-migrate: {e}')
+                print(f'[subject] auto-migrate error: {e}')
                 try:
                     from django.core.management import call_command
                     call_command('migrate', interactive=False, verbosity=0)
