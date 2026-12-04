@@ -147,14 +147,28 @@ class Lesson(models.Model):
         return f"{self.course.code}: {self.title}"
 
 
+class Rubric(models.Model):
+    """Scoring guide for assignments. Used by teachers and future auto-grader drafts."""
+    title = models.CharField(max_length=200)
+    instructions = models.TextField(blank=True, help_text='What the grader should look for')
+    max_points = models.PositiveIntegerField(default=100)
+    criteria_json = models.TextField(blank=True, default='[]', help_text='JSON list of {name, points, description}')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
 class Assignment(models.Model):
     section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name='assignments')
     lesson = models.ForeignKey(Lesson, on_delete=models.SET_NULL, null=True, blank=True, related_name='assignments')
+    rubric = models.ForeignKey(Rubric, on_delete=models.SET_NULL, null=True, blank=True, related_name='assignments')
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     due_date = models.DateTimeField()
     max_points = models.PositiveIntegerField(default=100)
     is_published = models.BooleanField(default=True)
+    allow_auto_draft = models.BooleanField(default=False, help_text='Allow draft auto-score suggestions for teachers to review')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -178,6 +192,9 @@ class Submission(models.Model):
     feedback = models.TextField(blank=True)
     graded_at = models.DateTimeField(null=True, blank=True)
     graded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='graded_submissions')
+    draft_grade = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True, help_text='Suggested score; not official until teacher confirms')
+    draft_feedback = models.TextField(blank=True)
+    draft_source = models.CharField(max_length=40, blank=True, default='', help_text='e.g. rule_based, teacher, future_ai')
 
     class Meta:
         unique_together = [('assignment', 'student')]
@@ -273,7 +290,6 @@ class AttendanceRecord(models.Model):
 
 
 class TeacherSettings(models.Model):
-    """Per-teacher feature toggles (chat, tools, games, swaps)."""
     teacher = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_settings')
     chat_enabled = models.BooleanField(default=True)
     chat_block_links = models.BooleanField(default=True)
