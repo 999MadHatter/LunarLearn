@@ -1,0 +1,49 @@
+{% extends "school/student_base.html" %}
+{% block title %}Gradebook · {{ section.course.code }}{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <a href="{% url 'section_roster' section.id %}" class="small" style="color:var(--muted);text-decoration:none;">← Class hub</a>
+    <h1 class="mt-2">Gradebook</h1>
+    <p>{{ section.course.code }} · {{ section.name }}</p>
+  </div>
+</div>
+
+<div class="card-dark" style="overflow-x:auto;">
+  {% if assignments %}
+  <table class="table table-sm mb-0" style="color:var(--text);--bs-table-bg:transparent;">
+    <thead>
+      <tr style="color:var(--muted);">
+        <th>Student</th>
+        {% for a in assignments %}
+        <th class="small">{{ a.title|truncatechars:18 }}</th>
+        {% endfor %}
+        <th>Avg</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="fw-semibold small">{{ row.name }}</td>
+        {% for cell in row.cells %}
+        <td class="small">
+          {% if cell.grade is not None %}
+            {{ cell.grade }}
+          {% elif cell.draft is not None %}
+            <span style="color:var(--orange);" title="Draft only">{{ cell.draft }}*</span>
+          {% else %}
+            <span style="color:var(--muted);">—</span>
+          {% endif %}
+        </td>
+        {% endfor %}
+        <td class="small fw-semibold">{% if row.avg is not None %}{{ row.avg }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="small mt-3 mb-0" style="color:var(--muted);">* Draft suggestion only. Official grades are set by teachers. Skyward export comes later (see docs/GRADING_AND_SKYWARD.md).</p>
+  {% else %}
+  <p class="mb-0" style="color:var(--muted);">No assignments in this section yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
