@@ -4,16 +4,23 @@
 <div class="topbar">
   <div class="greeting">
     <h1>Tools</h1>
-    <p>Built-in helpers for class — more coming soon.</p>
+    <p>Helpers for class — calculator, timer, and more coming.</p>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-md-3">
-    <a class="tool-tile" href="#calc" onclick="document.getElementById('calc-panel').scrollIntoView({behavior:'smooth'});return false;">
+    <a class="tool-tile" href="#calc">
       <i class="bi bi-calculator"></i>
       <div class="fw-semibold mt-2">Calculator</div>
       <div class="small" style="color:var(--muted);">Quick math</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="tool-tile" href="#timer">
+      <i class="bi bi-clock-history"></i>
+      <div class="fw-semibold mt-2">Study timer</div>
+      <div class="small" style="color:var(--muted);">Focus sessions</div>
     </a>
   </div>
   <div class="col-6 col-md-3">
@@ -24,45 +31,61 @@
     </a>
   </div>
   <div class="col-6 col-md-3">
-    <a class="tool-tile" href="#" style="opacity:0.6;cursor:default;">
-      <i class="bi bi-clock-history"></i>
-      <div class="fw-semibold mt-2">Timer</div>
-      <div class="small" style="color:var(--muted);">Soon</div>
-    </a>
-  </div>
-  <div class="col-6 col-md-3">
-    <a class="tool-tile" href="#" style="opacity:0.6;cursor:default;">
-      <i class="bi bi-journal-text"></i>
-      <div class="fw-semibold mt-2">Notepad</div>
-      <div class="small" style="color:var(--muted);">Soon</div>
+    <a class="tool-tile" href="{% url 'chatroom' %}">
+      <i class="bi bi-chat-dots"></i>
+      <div class="fw-semibold mt-2">Chatroom</div>
+      <div class="small" style="color:var(--muted);">School chat</div>
     </a>
   </div>
 </div>
 
-<div class="card-dark" id="calc-panel">
-  <h2 class="h6 mb-3">Calculator</h2>
-  <div class="calc">
-    <div class="calc-display" id="calcDisplay">0</div>
-    <div class="calc-grid">
-      <button type="button" onclick="calcClear()">C</button>
-      <button type="button" onclick="calcBack()">⌫</button>
-      <button type="button" class="op" onclick="calcOp('%')">%</button>
-      <button type="button" class="op" onclick="calcOp('/')">÷</button>
-      <button type="button" onclick="calcNum('7')">7</button>
-      <button type="button" onclick="calcNum('8')">8</button>
-      <button type="button" onclick="calcNum('9')">9</button>
-      <button type="button" class="op" onclick="calcOp('*')">×</button>
-      <button type="button" onclick="calcNum('4')">4</button>
-      <button type="button" onclick="calcNum('5')">5</button>
-      <button type="button" onclick="calcNum('6')">6</button>
-      <button type="button" class="op" onclick="calcOp('-')">−</button>
-      <button type="button" onclick="calcNum('1')">1</button>
-      <button type="button" onclick="calcNum('2')">2</button>
-      <button type="button" onclick="calcNum('3')">3</button>
-      <button type="button" class="op" onclick="calcOp('+')">+</button>
-      <button type="button" class="wide" onclick="calcNum('0')">0</button>
-      <button type="button" onclick="calcNum('.')">.</button>
-      <button type="button" class="eq" onclick="calcEq()">=</button>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card-dark" id="calc">
+      <h2 class="h6 mb-3">Calculator</h2>
+      <div class="calc">
+        <div class="calc-display" id="calcDisplay">0</div>
+        <div class="calc-grid">
+          <button type="button" onclick="calcClear()">C</button>
+          <button type="button" onclick="calcBack()">⌫</button>
+          <button type="button" class="op" onclick="calcOp('%')">%</button>
+          <button type="button" class="op" onclick="calcOp('/')">÷</button>
+          <button type="button" onclick="calcNum('7')">7</button>
+          <button type="button" onclick="calcNum('8')">8</button>
+          <button type="button" onclick="calcNum('9')">9</button>
+          <button type="button" class="op" onclick="calcOp('*')">×</button>
+          <button type="button" onclick="calcNum('4')">4</button>
+          <button type="button" onclick="calcNum('5')">5</button>
+          <button type="button" onclick="calcNum('6')">6</button>
+          <button type="button" class="op" onclick="calcOp('-')">−</button>
+          <button type="button" onclick="calcNum('1')">1</button>
+          <button type="button" onclick="calcNum('2')">2</button>
+          <button type="button" onclick="calcNum('3')">3</button>
+          <button type="button" class="op" onclick="calcOp('+')">+</button>
+          <button type="button" class="wide" onclick="calcNum('0')">0</button>
+          <button type="button" onclick="calcNum('.')">.</button>
+          <button type="button" class="eq" onclick="calcEq()">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark" id="timer">
+      <h2 class="h6 mb-3">Study timer</h2>
+      <div class="text-center py-3">
+        <div id="timerDisplay" style="font-size:3rem;font-weight:800;letter-spacing:0.04em;">25:00</div>
+        <div class="small mb-3" style="color:var(--muted);">Pomodoro-style focus</div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+          <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(15)">15m</button>
+          <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(25)">25m</button>
+          <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(45)">45m</button>
+          <button type="button" class="btn-ghost-dark btn-sm" onclick="setTimer(60)">60m</button>
+        </div>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn-accent" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+          <button type="button" class="btn-ghost-dark" onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -78,12 +101,34 @@ function calcClear() { expr = ''; show(); }
 function calcBack() { expr = expr.slice(0, -1); show(); }
 function calcEq() {
   try {
-    const safe = expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
-    // eslint-disable-next-line no-new-func
+    const safe = expr.replace(/[^0-9+\-*/%.()]/g, '');
     const result = Function('"use strict"; return (' + safe + ')')();
     expr = String(result);
   } catch (e) { expr = 'Error'; }
   show();
 }
+
+let totalSec = 25 * 60, left = totalSec, tick = null, running = false;
+const tDisp = document.getElementById('timerDisplay');
+const tBtn = document.getElementById('timerStartBtn');
+function fmt(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
+}
+function renderT() { tDisp.textContent = fmt(left); }
+function setTimer(mins) { resetTimer(); totalSec = mins * 60; left = totalSec; renderT(); }
+function toggleTimer() {
+  if (running) {
+    clearInterval(tick); running = false; tBtn.textContent = 'Start';
+  } else {
+    running = true; tBtn.textContent = 'Pause';
+    tick = setInterval(() => {
+      if (left <= 0) { clearInterval(tick); running = false; tBtn.textContent = 'Start'; tDisp.textContent = 'Done!'; return; }
+      left -= 1; renderT();
+    }, 1000);
+  }
+}
+function resetTimer() { clearInterval(tick); running = false; left = totalSec; tBtn.textContent = 'Start'; renderT(); }
+renderT();
 </script>
 {% endblock %}

@@ -16,22 +16,31 @@ def section_roster(request, section_id):
     else:
         section = get_object_or_404(Section, id=section_id, teacher=request.user)
 
-    if request.method == "POST" and request.POST.get("action") == "announce":
-        title = (request.POST.get("title") or "").strip()
-        body = (request.POST.get("body") or "").strip()
-        is_pinned = request.POST.get("is_pinned") == "on"
-        if title and body:
-            Announcement.objects.create(
-                author=request.user,
-                section=section,
-                title=title,
-                body=body,
-                is_pinned=is_pinned,
-            )
-            messages.success(request, "Posted to class stream.")
-        else:
-            messages.error(request, "Title and body required.")
-        return redirect("section_roster", section_id=section.id)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "announce":
+            title = (request.POST.get("title") or "").strip()
+            body = (request.POST.get("body") or "").strip()
+            is_pinned = request.POST.get("is_pinned") == "on"
+            if title and body:
+                Announcement.objects.create(
+                    author=request.user,
+                    section=section,
+                    title=title,
+                    body=body,
+                    is_pinned=is_pinned,
+                )
+                messages.success(request, "Posted to class stream.")
+            else:
+                messages.error(request, "Title and body required.")
+            return redirect("section_roster", section_id=section.id)
+
+        if action == "meet_url":
+            url = (request.POST.get("meet_url") or "").strip()
+            section.meet_url = url
+            section.save(update_fields=["meet_url"])
+            messages.success(request, "Google Meet link updated.")
+            return redirect("section_roster", section_id=section.id)
 
     enrollments = Enrollment.objects.filter(
         section=section, is_active=True

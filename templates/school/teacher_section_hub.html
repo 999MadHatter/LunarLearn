@@ -15,12 +15,7 @@
   </div>
 </div>
 
-<ul class="nav nav-pills mb-3 gap-1">
-  <li class="nav-item"><a class="nav-link active" style="background:var(--accent);" href="#stream">Stream</a></li>
-  <li class="nav-item"><a class="nav-link" style="color:var(--muted);" href="#roster">Roster</a></li>
-</ul>
-
-<div class="row g-3" id="stream">
+<div class="row g-3">
   <div class="col-lg-8">
     <div class="card-dark mb-3">
       <h2 class="h6 mb-3">Post to stream</h2>
@@ -45,11 +40,20 @@
         <div class="small mt-1" style="color:var(--muted);white-space:pre-wrap;">{{ a.body }}</div>
       </div>
       {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">No posts yet. Write the first one above.</p>
+      <p class="small mb-0" style="color:var(--muted);">No posts yet.</p>
       {% endfor %}
     </div>
   </div>
-  <div class="col-lg-4" id="roster">
+  <div class="col-lg-4">
+    <div class="card-dark mb-3">
+      <h2 class="h6 mb-3">Google Meet link</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="meet_url">
+        <input name="meet_url" value="{{ section.meet_url }}" class="form-control mb-2" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="https://meet.google.com/…">
+        <button type="submit" class="btn-accent btn-sm">Save Meet link</button>
+      </form>
+    </div>
     <div class="card-dark mb-3">
       <h2 class="h6 mb-3">Enroll student</h2>
       <form method="post" action="{% url 'enroll_student' section.id %}">
