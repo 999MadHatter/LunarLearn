@@ -8,6 +8,7 @@ from . import views_chat
 from .views_dashboard_router import dashboard
 from .views_login import login_view, logout_view
 from . import views_teacher
+from . import views_games
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -24,6 +25,7 @@ urlpatterns = [
 
     path('classroom/', views_extra.classroom, name='classroom'),
     path('tools/', views_extra.tools, name='tools'),
+    path('games/', views_games.games, name='games'),
     path('chatroom/', views_chat.chatroom, name='chatroom'),
     path('scores/', views_extra.my_scores, name='my_scores'),
     path('settings/', views_extra.settings_view, name='settings'),

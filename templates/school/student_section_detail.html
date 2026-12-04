@@ -1,4 +1,5 @@
 {% extends "school/student_base.html" %}
+{% load school_extras %}
 {% block title %}{{ section.course.code }}{% endblock %}
 {% block content %}
 <div class="topbar">
@@ -37,13 +38,15 @@
       <div class="mb-4 pb-3" style="border-bottom:1px solid var(--border);">
         <div class="fw-semibold mb-1">{{ lesson.title }}</div>
         {% if lesson.video_url %}
-          {% if "youtube.com" in lesson.video_url or "youtu.be" in lesson.video_url %}
+          {% with embed=lesson.video_url|youtube_embed %}
+          {% if "youtube.com/embed" in embed %}
           <div class="ratio ratio-16x9 mb-2" style="border-radius:12px;overflow:hidden;background:#000;">
-            <iframe src="{{ lesson.video_url|youtube_embed }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" style="border:0;"></iframe>
+            <iframe src="{{ embed }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" style="border:0;"></iframe>
           </div>
           {% else %}
           <p class="small mb-2"><a href="{{ lesson.video_url }}" target="_blank" rel="noopener" style="color:var(--accent-2);">Open video</a></p>
           {% endif %}
+          {% endwith %}
         {% endif %}
         {% if lesson.content %}
         <div class="small" style="color:var(--muted);white-space:pre-wrap;">{{ lesson.content }}</div>
