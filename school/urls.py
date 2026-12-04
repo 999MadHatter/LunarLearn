@@ -8,13 +8,12 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('signup/', views.signup_view, name='signup'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
 
-    # Student
     path('section/<int:section_id>/', views.student_section_detail, name='student_section_detail'),
     path('swap/request/', views.request_swap, name='request_swap'),
     path('assignment/<int:assignment_id>/submit/', views.submit_assignment, name='submit_assignment'),
 
-    # Teacher
     path('teacher/section/<int:section_id>/roster/', views.section_roster, name='section_roster'),
     path('teacher/swap/<int:swap_id>/', views.review_swap, name='review_swap'),
     path('teacher/assignment/new/', views.create_assignment, name='create_assignment'),
@@ -22,7 +21,6 @@ urlpatterns = [
     path('teacher/announcement/new/', views.create_announcement, name='create_announcement'),
     path('teacher/submission/<int:submission_id>/grade/', views.grade_submission, name='grade_submission'),
 
-    # Messaging
     path('messages/', views.inbox, name='inbox'),
     path('messages/send/', views.send_message, name='send_message'),
     path('messages/<int:message_id>/', views.view_message, name='view_message'),
