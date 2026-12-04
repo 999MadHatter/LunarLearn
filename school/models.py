@@ -219,7 +219,6 @@ class Announcement(models.Model):
 
 
 class ChatMessage(models.Model):
-    """School-wide moderated chat. Teachers can hide messages."""
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_messages')
     body = models.TextField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -230,3 +229,44 @@ class ChatMessage(models.Model):
 
     def __str__(self):
         return f"{self.author.username}: {self.body[:40]}"
+
+
+class LiveSession(models.Model):
+    """Scheduled live class (Google Meet)."""
+    section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name='live_sessions')
+    title = models.CharField(max_length=200, default='Live class')
+    starts_at = models.DateTimeField()
+    duration_minutes = models.PositiveIntegerField(default=45)
+    meet_url = models.URLField(blank=True, help_text='Override section Meet link for this session')
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['starts_at']
+
+    def __str__(self):
+        return f"{self.section.course.code}: {self.title} @ {self.starts_at}"
+
+    @property
+    def join_url(self):
+        return self.meet_url or self.section.meet_url
+
+
+class AttendanceRecord(models.Model):
+    STATUS_CHOICES = [
+        ('present', 'Present'),
+        ('absent', 'Absent'),
+        ('late', 'Late'),
+        ('excused', 'Excused'),
+    ]
+    session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='attendance')
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='attendance_records', limit_choices_to={'profile__role': 'student'})
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='present')
+    notes = models.CharField(max_length=255, blank=True)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('session', 'student')]
+
+    def __str__(self):
+        return f"{self.student.username} – {self.session} – {self.status}"
