@@ -7,9 +7,14 @@ from .forms import LoginForm, StudentSignUpForm
 from .models import Profile
 
 
+def home(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "school/home.html")
+
+
 def health(request):
-    """Simple health check – no database required."""
-    return HttpResponse("Subject is running. <a href='/login/'>Login</a> | <a href='/signup/'>Sign up</a>")
+    return HttpResponse("ok")
 
 
 def login_view(request):
@@ -48,8 +53,7 @@ def dashboard(request):
     if profile is None:
         Profile.objects.get_or_create(user=request.user)
         profile = request.user.profile
-    role = profile.role
     return render(request, "school/dashboard_simple.html", {
-        "role": role,
+        "role": profile.role,
         "user": request.user,
     })
