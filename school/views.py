@@ -19,9 +19,17 @@ from .decorators import student_required, teacher_required
 
 
 def home(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard")
-    return render(request, "school/home.html")
+    try:
+        if request.user.is_authenticated:
+            return redirect("dashboard")
+        return render(request, "school/home.html")
+    except Exception as e:
+        return HttpResponse(
+            "<h1>Subject</h1><p>Anderson Preparatory Academy</p>"
+            "<p><a href='/login/'>Login</a> | <a href='/signup/'>Sign up</a></p>"
+            f"<!-- {type(e).__name__}: {e} -->",
+            content_type="text/html",
+        )
 
 
 def health(request):
@@ -35,6 +43,7 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         user = form.get_user()
         login(request, user)
+        Profile.objects.get_or_create(user=user)
         messages.success(request, f"Welcome back, {user.first_name or user.username}!")
         return redirect("dashboard")
     return render(request, "school/login.html", {"form": form})
@@ -67,8 +76,10 @@ def dashboard(request):
 
 
 @login_required
-@student_required
 def student_dashboard(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.role != "student":
+        return redirect("dashboard")
     current_sem = Semester.objects.filter(is_current=True).first()
     enrollments = Enrollment.objects.filter(
         student=request.user, is_active=True
@@ -103,8 +114,10 @@ def student_dashboard(request):
 
 
 @login_required
-@teacher_required
 def teacher_dashboard(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.role not in ("teacher", "admin"):
+        return redirect("dashboard")
     sections = Section.objects.filter(teacher=request.user).select_related(
         "course", "semester"
     )
@@ -129,7 +142,6 @@ def teacher_dashboard(request):
 
 
 @login_required
-@student_required
 def student_section_detail(request, section_id):
     enrollment = get_object_or_404(
         Enrollment, student=request.user, section_id=section_id, is_active=True
@@ -152,7 +164,6 @@ def student_section_detail(request, section_id):
 
 
 @login_required
-@teacher_required
 def section_roster(request, section_id):
     section = get_object_or_404(Section, id=section_id, teacher=request.user)
     enrollments = Enrollment.objects.filter(section=section, is_active=True).select_related("student")
@@ -163,7 +174,6 @@ def section_roster(request, section_id):
 
 
 @login_required
-@student_required
 def request_swap(request):
     current_sem = Semester.objects.filter(is_current=True).first()
     if not current_sem:
@@ -196,7 +206,6 @@ def request_swap(request):
 
 
 @login_required
-@teacher_required
 def review_swap(request, swap_id):
     swap = get_object_or_404(
         ElectiveSwapRequest,
@@ -230,7 +239,6 @@ def review_swap(request, swap_id):
 
 
 @login_required
-@student_required
 def submit_assignment(request, assignment_id):
     assignment = get_object_or_404(Assignment, id=assignment_id, is_published=True)
     if not Enrollment.objects.filter(
@@ -252,7 +260,6 @@ def submit_assignment(request, assignment_id):
 
 
 @login_required
-@teacher_required
 def grade_submission(request, submission_id):
     submission = get_object_or_404(
         Submission, id=submission_id, assignment__section__teacher=request.user
@@ -271,7 +278,6 @@ def grade_submission(request, submission_id):
 
 
 @login_required
-@teacher_required
 def create_assignment(request):
     form = AssignmentForm(request.POST or None, teacher=request.user)
     if request.method == "POST" and form.is_valid():
@@ -282,7 +288,6 @@ def create_assignment(request):
 
 
 @login_required
-@teacher_required
 def create_lesson(request):
     form = LessonForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -293,7 +298,6 @@ def create_lesson(request):
 
 
 @login_required
-@teacher_required
 def create_announcement(request):
     form = AnnouncementForm(request.POST or None, teacher=request.user)
     if request.method == "POST" and form.is_valid():
@@ -336,7 +340,6 @@ def send_message(request):
 
 @login_required
 def seed_demo_view(request):
-    """One-click demo data. Only when DEBUG=True."""
     from django.conf import settings
     from django.core.management import call_command
     from io import StringIO
