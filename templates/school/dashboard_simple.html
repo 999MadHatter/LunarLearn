@@ -1,12 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<div class="card p-4">
-  <h1>Welcome to Subject</h1>
-  <p>Anderson Preparatory Academy</p>
-  <p>Logged in as <strong>{{ user.get_full_name|default:user.username }}</strong>
-     (<span class="badge bg-primary">{{ role }}</span>)</p>
-  <p class="text-muted">Core auth is working. Full student and teacher dashboards will be restored next.</p>
-  <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Logout</a>
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Hey, {{ user.first_name|default:user.username }}</h1>
+    <p class="text-secondary mb-0">You're signed in as <span class="badge bg-primary badge-role">{{ role }}</span></p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card-subject p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-book"></i></div>
+            <h2 class="h6 fw-bold">My courses</h2>
+            <p class="text-secondary small mb-0">Sections and enrollments will appear here once teachers set them up in admin.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-subject p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-list-check"></i></div>
+            <h2 class="h6 fw-bold">Assignments</h2>
+            <p class="text-secondary small mb-0">Upcoming work and grades will show on this dashboard next.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-subject p-4 h-100">
+            <div class="feature-icon mb-3"><i class="bi bi-chat-dots"></i></div>
+            <h2 class="h6 fw-bold">Messages</h2>
+            <p class="text-secondary small mb-0">Secure messaging with your teachers is coming in this phase.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card-subject p-4 mt-4">
+    <h2 class="h6 fw-bold mb-2">What's next on Subject</h2>
+    <ul class="text-secondary small mb-0">
+        <li>Full student &amp; teacher dashboards</li>
+        <li>Section rosters, lessons, assignments, and grading</li>
+        <li>Elective swap requests (refund on denial)</li>
+        <li>Google Meet live class links</li>
+    </ul>
 </div>
 {% endblock %}
