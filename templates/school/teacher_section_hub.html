@@ -11,6 +11,7 @@
     {% if section.meet_url %}
     <a href="{{ section.meet_url }}" target="_blank" rel="noopener" class="btn-accent"><i class="bi bi-camera-video"></i> Meet</a>
     {% endif %}
+    <a href="{% url 'section_gradebook' section.id %}" class="btn-ghost-dark">Gradebook</a>
     <a href="{% url 'create_assignment' %}" class="btn-ghost-dark">Assignment</a>
   </div>
 </div>
@@ -22,8 +23,8 @@
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="announce">
-        <input name="title" class="form-control mb-2" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="Title" required>
-        <textarea name="body" rows="3" class="form-control mb-2" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="Share an update with your class…" required></textarea>
+        <input name="title" class="form-control mb-2" placeholder="Title" required>
+        <textarea name="body" rows="3" class="form-control mb-2" placeholder="Share an update with your class…" required></textarea>
         <label class="small me-2" style="color:var(--muted);"><input type="checkbox" name="is_pinned"> Pin</label>
         <button type="submit" class="btn-accent btn-sm">Post</button>
       </form>
@@ -50,7 +51,7 @@
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="action" value="meet_url">
-        <input name="meet_url" value="{{ section.meet_url }}" class="form-control mb-2" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="https://meet.google.com/…">
+        <input name="meet_url" value="{{ section.meet_url }}" class="form-control mb-2" placeholder="https://meet.google.com/…">
         <button type="submit" class="btn-accent btn-sm">Save Meet link</button>
       </form>
     </div>
@@ -58,7 +59,7 @@
       <h2 class="h6 mb-3">Enroll student</h2>
       <form method="post" action="{% url 'enroll_student' section.id %}">
         {% csrf_token %}
-        <input name="username" class="form-control mb-2" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="username" required>
+        <input name="username" class="form-control mb-2" placeholder="username" required>
         <button type="submit" class="btn-accent btn-sm">Add</button>
       </form>
     </div>
