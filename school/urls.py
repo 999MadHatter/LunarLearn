@@ -6,17 +6,19 @@ from . import setup_views
 from . import views_section_hub
 from . import views_chat
 from .views_dashboard_router import dashboard
+from .views_login import login_view, logout_view
 
 urlpatterns = [
     path('', views.home, name='home'),
     path('health/', views.health, name='health'),
-    path('login/', views.login_view, name='login'),
-    path('logout/', views.logout_view, name='logout'),
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
     path('signup/', signup_disabled, name='signup'),
     path('dashboard/', dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
     path('setup/make-me-teacher/', setup_views.make_me_teacher, name='make_me_teacher'),
     path('setup/make-me-admin/', setup_views.make_me_admin, name='make_me_admin'),
+    path('setup/bootstrap/', setup_views.bootstrap_admin, name='bootstrap_admin'),
     path('catalog/', views_extra.catalog, name='catalog'),
 
     path('classroom/', views_extra.classroom, name='classroom'),
