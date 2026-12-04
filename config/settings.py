@@ -1,6 +1,6 @@
 """
 Django settings for Subject (Anderson Preparatory Academy).
-Tuned for Wasmer Edge + local development.
+Supports local SQLite, Wasmer, and Supabase Postgres via DATABASE_URL.
 """
 
 from pathlib import Path
@@ -60,7 +60,35 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-if os.getenv('DB_HOST'):
+# Database priority:
+# 1) DATABASE_URL (Supabase / Postgres)
+# 2) DB_HOST style (Wasmer MySQL)
+# 3) SQLite in /tmp
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    try:
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.parse(
+                DATABASE_URL,
+                conn_max_age=600,
+                ssl_require=True,
+            )
+        }
+    except Exception:
+        # Fallback parse without package edge cases
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': os.getenv('DB_NAME', 'postgres'),
+                'USER': os.getenv('DB_USER', 'postgres'),
+                'PASSWORD': os.getenv('DB_PASSWORD', ''),
+                'HOST': os.getenv('DB_HOST', ''),
+                'PORT': os.getenv('DB_PORT', '5432'),
+                'OPTIONS': {'sslmode': 'require'},
+            }
+        }
+elif os.getenv('DB_HOST'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.mysql',
