@@ -14,7 +14,8 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
     grade_level = models.PositiveSmallIntegerField(null=True, blank=True, help_text='9-12 for high school.')
-    avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
+    # Avatar URL or path (no Pillow required for Wasmer/wasm deploy)
+    avatar = models.CharField(max_length=500, blank=True, default='')
 
     def __str__(self):
         return f"{self.user.get_full_name() or self.user.username} ({self.role})"
