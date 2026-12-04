@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ section.course.code }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'dashboard' %}" class="text-decoration-none small text-secondary"><i class="bi bi-arrow-left"></i> Dashboard</a>
+  <h1 class="h3 fw-bold mt-2 mb-1">{{ section.course.code }} · {{ section.course.title }}</h1>
+  <p class="text-secondary mb-0">{{ section.name }}{% if section.teacher %} · {{ section.teacher.get_full_name|default:section.teacher.username }}{% endif %}</p>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-subject p-4 mb-3">
+      <h2 class="h6 fw-bold mb-3">Lessons</h2>
+      {% for lesson in lessons %}
+      <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+        <div class="fw-semibold">{{ lesson.title }}</div>
+        <div class="text-secondary small">{{ lesson.content|truncatewords:40 }}</div>
+      </div>
+      {% empty %}
+      <p class="text-secondary small mb-0">No lessons published yet.</p>
+      {% endfor %}
+    </div>
+    <div class="card-subject p-4">
+      <h2 class="h6 fw-bold mb-3">Assignments</h2>
+      {% for a in assignments %}
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="fw-semibold">{{ a.title }}</div>
+          <div class="text-secondary small">Due {{ a.due_date|date:"M j, Y g:i A" }} · {{ a.max_points }} pts</div>
+        </div>
+        <a href="{% url 'submit_assignment' a.id %}" class="btn btn-subject btn-sm">Submit</a>
+      </div>
+      {% empty %}
+      <p class="text-secondary small mb-0">No assignments yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-subject p-4">
+      <h2 class="h6 fw-bold mb-3">Section announcements</h2>
+      {% for a in announcements %}
+      <div class="mb-3">
+        <div class="fw-semibold small">{{ a.title }}</div>
+        <div class="text-secondary small">{{ a.body|truncatewords:25 }}</div>
+      </div>
+      {% empty %}
+      <p class="text-secondary small mb-0">None yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
