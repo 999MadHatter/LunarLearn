@@ -1,55 +1,24 @@
-{% extends "base.html" %}
+{% extends "school/public_base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<section class="row align-items-center g-5 py-4 py-lg-5">
-    <div class="col-lg-6">
-        <div class="hero-badge mb-3">
-            <i class="bi bi-mortarboard-fill"></i> Anderson Preparatory Academy
-        </div>
-        <h1 class="display-5 fw-bold mb-3" style="letter-spacing:-0.03em;line-height:1.15;">
-            Online learning that feels like a real classroom
-        </h1>
-        <p class="lead text-secondary mb-4" style="font-size:1.1rem;">
-            Subject brings courses, assignments, live Google Meet sessions, and teacher support into one place — built for APA students in grades 9–12.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'signup' %}" class="btn btn-subject btn-lg">Create student account</a>
-            <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">Sign in</a>
-        </div>
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="pill"><i class="bi bi-mortarboard-fill"></i> Virtual Anderson Prep Academy</div>
+      <h1>Learning is the point.<br><span>Enjoy it.</span></h1>
+      <p>Courses, live Meet sessions, assignments, and teacher support — built for APA students in grades 9–12.</p>
+      <div class="hero-actions">
+        <a href="{% url 'login' %}" class="btn-primary-s">Sign in</a>
+        <a href="{% url 'catalog' %}" class="btn-secondary-s">Browse courses</a>
+      </div>
+      <p class="hint">Student accounts are created by your teachers — no public sign-up.</p>
     </div>
-    <div class="col-lg-6">
-        <div class="card-subject p-4 p-md-5">
-            <div class="d-flex flex-column gap-4">
-                <div class="d-flex gap-3">
-                    <div class="feature-icon"><i class="bi bi-journal-bookmark"></i></div>
-                    <div>
-                        <h3 class="h6 fw-bold mb-1">Courses & electives</h3>
-                        <p class="text-secondary mb-0 small">Enroll in sections, request elective swaps, and track progress by semester.</p>
-                    </div>
-                </div>
-                <div class="d-flex gap-3">
-                    <div class="feature-icon"><i class="bi bi-clipboard-check"></i></div>
-                    <div>
-                        <h3 class="h6 fw-bold mb-1">Assignments & grading</h3>
-                        <p class="text-secondary mb-0 small">Submit work, get feedback, and see grades in one dashboard.</p>
-                    </div>
-                </div>
-                <div class="d-flex gap-3">
-                    <div class="feature-icon"><i class="bi bi-camera-video"></i></div>
-                    <div>
-                        <h3 class="h6 fw-bold mb-1">Live classes via Google Meet</h3>
-                        <p class="text-secondary mb-0 small">Weekly sessions with attendance and make-up options — no video stack to build.</p>
-                    </div>
-                </div>
-                <div class="d-flex gap-3">
-                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
-                    <div>
-                        <h3 class="h6 fw-bold mb-1">Safety & teacher oversight</h3>
-                        <p class="text-secondary mb-0 small">Role-based access so students only see their data and teachers manage their sections.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="hero-panel">
+      <div class="feature-row"><i class="bi bi-journal-bookmark"></i><div><strong>Classroom</strong><span>Announcements, work, and Meet links in one place</span></div></div>
+      <div class="feature-row"><i class="bi bi-clipboard-check"></i><div><strong>Assignments &amp; grades</strong><span>Submit work and track scores</span></div></div>
+      <div class="feature-row"><i class="bi bi-camera-video"></i><div><strong>Live classes</strong><span>Google Meet built into each section</span></div></div>
+      <div class="feature-row"><i class="bi bi-shield-check"></i><div><strong>Teacher oversight</strong><span>Safe, role-based access for minors</span></div></div>
     </div>
+  </div>
 </section>
 {% endblock %}
