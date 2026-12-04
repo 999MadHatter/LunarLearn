@@ -1,25 +1,40 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
-from django.utils import timezone
 from .models import (
-    Profile, Section, Enrollment, ElectiveSwapRequest,
-    Assignment, Submission, Message, Announcement, Lesson, Course, Semester
+    Section, Enrollment, ElectiveSwapRequest,
+    Assignment, Submission, Message, Announcement, Lesson
 )
 
 
 class StudentSignUpForm(UserCreationForm):
-    first_name = forms.CharField(max_length=30, required=True)
-    last_name = forms.CharField(max_length=30, required=True)
-    email = forms.EmailField(required=True)
+    first_name = forms.CharField(
+        max_length=30, required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'})
+    )
+    last_name = forms.CharField(
+        max_length=30, required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Last name'})
+    )
+    email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'you@example.com'})
+    )
     grade_level = forms.IntegerField(
         min_value=6, max_value=12, required=True,
-        help_text='Enter your grade (9-12 for high school).'
+        help_text='Enter your grade (9–12 for high school).',
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '9'})
     )
 
     class Meta:
         model = User
         fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Username'})
+        self.fields['password1'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Password'})
+        self.fields['password2'].widget.attrs.update({'class': 'form-control', 'placeholder': 'Confirm password'})
 
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -128,7 +143,7 @@ class SubmissionForm(forms.ModelForm):
         model = Submission
         fields = ['content', 'file']
         widgets = {
-            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': 'Type your answer or notes here...'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
             'file': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
