@@ -2,8 +2,14 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import HttpResponse
 from .forms import LoginForm, StudentSignUpForm
 from .models import Profile
+
+
+def health(request):
+    """Simple health check – no database required."""
+    return HttpResponse("Subject is running. <a href='/login/'>Login</a> | <a href='/signup/'>Sign up</a>")
 
 
 def login_view(request):

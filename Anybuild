@@ -1,6 +1,4 @@
-# Subject (Django) – Wasmer / Anybuild
-# https://anybuild.run
-
+# Subject (Django) on Wasmer
 load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
 
 config = python_config(
@@ -9,7 +7,7 @@ config = python_config(
     python_framework = "django",
     wsgi_application = "config.wsgi.application",
     commands = {
-        "start": "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT",
+        "start": "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1",
     },
 )
 
