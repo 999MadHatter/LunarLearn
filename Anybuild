@@ -1,6 +1,4 @@
 # Subject (Django) on Wasmer Edge
-# Gunicorn fails on WASIX (no socket.AF_UNIX). Use uvicorn instead.
-
 load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
 
 config = python_config(
@@ -10,7 +8,7 @@ config = python_config(
     asgi_application = "config.asgi.application",
     wsgi_application = "config.wsgi.application",
     commands = {
-        "start": "uvicorn config.asgi:application --host 0.0.0.0 --port $PORT",
+        "start": "python manage.py migrate --noinput && uvicorn config.asgi:application --host 0.0.0.0 --port $PORT",
     },
 )
 
