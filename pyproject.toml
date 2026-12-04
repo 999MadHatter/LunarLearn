@@ -1,0 +1,16 @@
+[project]
+name = "subject"
+version = "0.1.0"
+description = "Subject – Anderson Preparatory Academy learning platform"
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.0,<7.0",
+    "python-dotenv>=1.0",
+    "Pillow>=10.0",
+    "gunicorn>=22.0",
+    "whitenoise>=6.6",
+]
+
+[tool.django]
+# Helps tools recognize this as a Django project
+settings_module = "config.settings"

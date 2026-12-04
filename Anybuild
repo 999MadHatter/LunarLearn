@@ -1,0 +1,17 @@
+# Generated / hand-written for Subject (Django)
+# https://anybuild.run
+
+load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
+
+config = python_config(
+    schema = 1,
+    python_version = "3.12",
+    python_framework = "django",
+    wsgi_application = "config.wsgi.application",
+    commands = {
+        "start": "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT",
+    },
+)
+
+build = python_build(config)
+serve = python_serve(config, build)
