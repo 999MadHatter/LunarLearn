@@ -5,6 +5,7 @@ from .signup_disabled import signup_disabled
 from . import setup_views
 from . import views_section_hub
 from . import views_chat
+from .views_dashboard_router import dashboard
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -12,7 +13,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('signup/', signup_disabled, name='signup'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/', dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
     path('setup/make-me-teacher/', setup_views.make_me_teacher, name='make_me_teacher'),
     path('setup/make-me-admin/', setup_views.make_me_admin, name='make_me_admin'),
