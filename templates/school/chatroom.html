@@ -1,0 +1,22 @@
+{% extends "school/student_base.html" %}
+{% block title %}Chatroom{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <h1>Chatroom</h1>
+    <p>Class chat — moderated and school-safe. Full live chat comes next.</p>
+  </div>
+</div>
+<div class="card-dark" style="min-height:360px;display:flex;flex-direction:column;">
+  <div class="flex-grow-1 mb-3" style="color:var(--muted);">
+    <p class="mb-2">Welcome to the Subject chatroom.</p>
+    <p class="small">Rules: be kind, stay on topic, no personal info. Teachers can review messages.</p>
+    <hr style="border-color:var(--border);">
+    <div class="small" style="opacity:0.7;">System · Chat history will appear here once live messaging is enabled.</div>
+  </div>
+  <form class="d-flex gap-2" onsubmit="return false;">
+    <input class="form-control" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="Message (coming soon)" disabled>
+    <button class="btn btn-accent" disabled>Send</button>
+  </form>
+</div>
+{% endblock %}

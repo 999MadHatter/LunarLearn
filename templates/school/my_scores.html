@@ -1,0 +1,25 @@
+{% extends "school/student_base.html" %}
+{% block title %}My Scores{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting"><h1>My Scores</h1><p>Grades from submitted work</p></div>
+</div>
+<div class="card-dark">
+  {% if graded %}
+  <table class="table table-dark table-borderless mb-0" style="--bs-table-bg:transparent;">
+    <thead><tr style="color:var(--muted);"><th>Assignment</th><th>Course</th><th>Score</th></tr></thead>
+    <tbody>
+    {% for s in graded %}
+    <tr>
+      <td>{{ s.assignment.title }}</td>
+      <td style="color:var(--muted);">{{ s.assignment.section.course.code }}</td>
+      <td class="fw-semibold">{{ s.grade }} / {{ s.assignment.max_points }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="mb-0" style="color:var(--muted);">No graded work yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "school/student_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting"><h1>Settings</h1><p>Your account</p></div>
+</div>
+<div class="card-dark" style="max-width:520px;">
+  <div class="mb-3">
+    <div class="small" style="color:var(--muted);">Name</div>
+    <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+  </div>
+  <div class="mb-3">
+    <div class="small" style="color:var(--muted);">Username</div>
+    <div class="fw-semibold">{{ user.username }}</div>
+  </div>
+  <div class="mb-3">
+    <div class="small" style="color:var(--muted);">Email</div>
+    <div class="fw-semibold">{{ user.email|default:"—" }}</div>
+  </div>
+  <div class="mb-3">
+    <div class="small" style="color:var(--muted);">Role</div>
+    <div class="fw-semibold text-capitalize">{{ role }}</div>
+  </div>
+  {% if grade %}
+  <div class="mb-3">
+    <div class="small" style="color:var(--muted);">Grade</div>
+    <div class="fw-semibold">{{ grade }}</div>
+  </div>
+  {% endif %}
+  <a href="{% url 'logout' %}" class="btn btn-ghost-dark">Log out</a>
+</div>
+{% endblock %}

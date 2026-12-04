@@ -1,0 +1,89 @@
+{% extends "school/student_base.html" %}
+{% block title %}Tools{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <h1>Tools</h1>
+    <p>Built-in helpers for class — more coming soon.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <a class="tool-tile" href="#calc" onclick="document.getElementById('calc-panel').scrollIntoView({behavior:'smooth'});return false;">
+      <i class="bi bi-calculator"></i>
+      <div class="fw-semibold mt-2">Calculator</div>
+      <div class="small" style="color:var(--muted);">Quick math</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="tool-tile" href="{% url 'classroom' %}">
+      <i class="bi bi-easel2"></i>
+      <div class="fw-semibold mt-2">Classroom</div>
+      <div class="small" style="color:var(--muted);">Your courses</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="tool-tile" href="#" style="opacity:0.6;cursor:default;">
+      <i class="bi bi-clock-history"></i>
+      <div class="fw-semibold mt-2">Timer</div>
+      <div class="small" style="color:var(--muted);">Soon</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a class="tool-tile" href="#" style="opacity:0.6;cursor:default;">
+      <i class="bi bi-journal-text"></i>
+      <div class="fw-semibold mt-2">Notepad</div>
+      <div class="small" style="color:var(--muted);">Soon</div>
+    </a>
+  </div>
+</div>
+
+<div class="card-dark" id="calc-panel">
+  <h2 class="h6 mb-3">Calculator</h2>
+  <div class="calc">
+    <div class="calc-display" id="calcDisplay">0</div>
+    <div class="calc-grid">
+      <button type="button" onclick="calcClear()">C</button>
+      <button type="button" onclick="calcBack()">⌫</button>
+      <button type="button" class="op" onclick="calcOp('%')">%</button>
+      <button type="button" class="op" onclick="calcOp('/')">÷</button>
+      <button type="button" onclick="calcNum('7')">7</button>
+      <button type="button" onclick="calcNum('8')">8</button>
+      <button type="button" onclick="calcNum('9')">9</button>
+      <button type="button" class="op" onclick="calcOp('*')">×</button>
+      <button type="button" onclick="calcNum('4')">4</button>
+      <button type="button" onclick="calcNum('5')">5</button>
+      <button type="button" onclick="calcNum('6')">6</button>
+      <button type="button" class="op" onclick="calcOp('-')">−</button>
+      <button type="button" onclick="calcNum('1')">1</button>
+      <button type="button" onclick="calcNum('2')">2</button>
+      <button type="button" onclick="calcNum('3')">3</button>
+      <button type="button" class="op" onclick="calcOp('+')">+</button>
+      <button type="button" class="wide" onclick="calcNum('0')">0</button>
+      <button type="button" onclick="calcNum('.')">.</button>
+      <button type="button" class="eq" onclick="calcEq()">=</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let expr = '';
+const display = document.getElementById('calcDisplay');
+function show() { display.textContent = expr || '0'; }
+function calcNum(n) { if (expr === '0' && n !== '.') expr = n; else expr += n; show(); }
+function calcOp(op) { if (!expr) return; const last = expr.slice(-1); if ('+-*/%'.includes(last)) expr = expr.slice(0,-1) + op; else expr += op; show(); }
+function calcClear() { expr = ''; show(); }
+function calcBack() { expr = expr.slice(0, -1); show(); }
+function calcEq() {
+  try {
+    const safe = expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    // eslint-disable-next-line no-new-func
+    const result = Function('"use strict"; return (' + safe + ')')();
+    expr = String(result);
+  } catch (e) { expr = 'Error'; }
+  show();
+}
+</script>
+{% endblock %}
