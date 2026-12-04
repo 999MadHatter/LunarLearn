@@ -3,6 +3,8 @@ from . import views
 from . import views_extra
 from .signup_disabled import signup_disabled
 from . import setup_views
+from . import views_section_hub
+from . import views_chat
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -18,7 +20,7 @@ urlpatterns = [
 
     path('classroom/', views_extra.classroom, name='classroom'),
     path('tools/', views_extra.tools, name='tools'),
-    path('chatroom/', views_extra.chatroom, name='chatroom'),
+    path('chatroom/', views_chat.chatroom, name='chatroom'),
     path('scores/', views_extra.my_scores, name='my_scores'),
     path('settings/', views_extra.settings_view, name='settings'),
 
@@ -30,7 +32,7 @@ urlpatterns = [
     path('swap/request/', views.request_swap, name='request_swap'),
     path('assignment/<int:assignment_id>/submit/', views.submit_assignment, name='submit_assignment'),
 
-    path('teacher/section/<int:section_id>/roster/', views.section_roster, name='section_roster'),
+    path('teacher/section/<int:section_id>/roster/', views_section_hub.section_roster, name='section_roster'),
     path('teacher/swap/<int:swap_id>/', views.review_swap, name='review_swap'),
     path('teacher/assignment/new/', views.create_assignment, name='create_assignment'),
     path('teacher/lesson/new/', views.create_lesson, name='create_lesson'),

@@ -4,19 +4,34 @@
 <div class="topbar">
   <div class="greeting">
     <h1>Chatroom</h1>
-    <p>Class chat — moderated and school-safe. Full live chat comes next.</p>
+    <p>School-wide chat · be kind · teachers can hide messages · no links</p>
   </div>
 </div>
-<div class="card-dark" style="min-height:360px;display:flex;flex-direction:column;">
-  <div class="flex-grow-1 mb-3" style="color:var(--muted);">
-    <p class="mb-2">Welcome to the Subject chatroom.</p>
-    <p class="small">Rules: be kind, stay on topic, no personal info. Teachers can review messages.</p>
-    <hr style="border-color:var(--border);">
-    <div class="small" style="opacity:0.7;">System · Chat history will appear here once live messaging is enabled.</div>
+
+<div class="card-dark" style="min-height:420px;display:flex;flex-direction:column;">
+  <div class="flex-grow-1 mb-3" style="max-height:420px;overflow-y:auto;">
+    {% for m in chat_messages %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-baseline">
+        <span class="fw-semibold small">{{ m.author.get_full_name|default:m.author.username }}</span>
+        <span class="small" style="color:var(--muted);">{{ m.created_at|date:"M j, g:i A" }}</span>
+      </div>
+      <div class="small" style="color:#e2e8f0;white-space:pre-wrap;">{{ m.body }}</div>
+      {% if is_staff_mod %}
+      <form method="post" class="d-inline">{% csrf_token %}
+        <input type="hidden" name="action" value="hide">
+        <input type="hidden" name="message_id" value="{{ m.id }}">
+        <button type="submit" class="btn btn-link btn-sm p-0" style="color:var(--muted);font-size:0.75rem;">Hide</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="small" style="color:var(--muted);">No messages yet — say hello.</p>
+    {% endfor %}
   </div>
-  <form class="d-flex gap-2" onsubmit="return false;">
-    <input class="form-control" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="Message (coming soon)" disabled>
-    <button class="btn btn-accent" disabled>Send</button>
+  <form method="post" class="d-flex gap-2">{% csrf_token %}
+    <input name="body" class="form-control" maxlength="1000" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="Message the school…" required autocomplete="off">
+    <button class="btn-accent" type="submit">Send</button>
   </form>
 </div>
 {% endblock %}
