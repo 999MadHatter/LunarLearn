@@ -332,3 +332,20 @@ def send_message(request):
         messages.success(request, "Message sent.")
         return redirect("inbox")
     return render(request, "school/send_message.html", {"form": form})
+
+
+@login_required
+def seed_demo_view(request):
+    """One-click demo data. Only when DEBUG=True."""
+    from django.conf import settings
+    from django.core.management import call_command
+    from io import StringIO
+    if not settings.DEBUG:
+        return HttpResponseForbidden("Seed disabled when DEBUG is False.")
+    out = StringIO()
+    call_command("seed_demo", stdout=out)
+    messages.success(
+        request,
+        "Demo data loaded. Log in as student1 / StudentDemo1! or teacher1 / TeacherDemo1!",
+    )
+    return redirect("dashboard")
