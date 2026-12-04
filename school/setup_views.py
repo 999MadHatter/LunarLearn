@@ -1,15 +1,13 @@
-"""
-One-time / setup helpers. Safe to leave while DEBUG=True; blocked when DEBUG=False.
-"""
-from django.shortcuts import redirect
+"""Setup helpers. Promote routes require login + DEBUG. Bootstrap works when no users exist."""
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.contrib.auth import login
 from django.contrib import messages
 from django.conf import settings
 from django.http import HttpResponseForbidden
-from .models import Profile, Section, Enrollment, Course, Semester
-from django.contrib.auth.models import User
-from django.utils import timezone
-from datetime import date, timedelta
+from .models import Profile, Section, Enrollment
+from .forms import StudentSignUpForm
 
 
 @login_required
@@ -19,7 +17,7 @@ def make_me_teacher(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     profile.role = "teacher"
     profile.save(update_fields=["role"])
-    messages.success(request, "You are now a teacher. Open the dashboard to manage classes and create students.")
+    messages.success(request, "You are now a teacher. Use the dashboard to manage classes and students.")
     return redirect("dashboard")
 
 
@@ -33,23 +31,45 @@ def make_me_admin(request):
     request.user.is_staff = True
     request.user.is_superuser = True
     request.user.save()
-    messages.success(request, "You are now an admin (staff + superuser). /admin/ is available.")
+    messages.success(request, "You are now an admin. /admin/ is available.")
     return redirect("dashboard")
+
+
+def bootstrap_admin(request):
+    """Create the very first teacher when the database has no users (DEBUG only)."""
+    if not settings.DEBUG:
+        return HttpResponseForbidden("Disabled.")
+    if User.objects.exists():
+        messages.info(request, "Accounts already exist. Sign in instead.")
+        return redirect("login")
+
+    form = StudentSignUpForm(request.POST or None)
+    # Re-label for teacher bootstrap
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        profile, _ = Profile.objects.get_or_create(user=user)
+        profile.role = "teacher"
+        profile.save(update_fields=["role"])
+        user.is_staff = True
+        user.save(update_fields=["is_staff"])
+        login(request, user)
+        messages.success(request, "Teacher account created. You are signed in.")
+        return redirect("dashboard")
+    return render(request, "school/bootstrap_admin.html", {"form": form})
 
 
 @login_required
 def enroll_student(request, section_id):
-    """Teacher enrolls a student into their section by username."""
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if profile.role not in ("teacher", "admin"):
         messages.error(request, "Teachers only.")
         return redirect("dashboard")
     section = Section.objects.filter(id=section_id, teacher=request.user).first()
-    if not section and profile.role != "admin":
+    if not section and profile.role == "admin":
+        section = Section.objects.filter(id=section_id).first()
+    if not section:
         messages.error(request, "Section not found or not yours.")
         return redirect("dashboard")
-    if not section:
-        section = Section.objects.filter(id=section_id).first()
     if request.method == "POST":
         username = (request.POST.get("username") or "").strip()
         student = User.objects.filter(username=username).first()

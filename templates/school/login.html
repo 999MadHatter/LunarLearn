@@ -4,8 +4,8 @@
 <div class="auth-wrap">
   <div class="auth-card">
     <h1>Welcome back</h1>
-    <p class="sub">Sign in to Subject · Virtual Anderson Prep</p>
-    <form method="post">{% csrf_token %}
+    <p class="sub">Sign in to Subject for Virtual Anderson Prep</p>
+    <form method="post" action="">{% csrf_token %}
       {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
       <div class="mb-3">
         <label class="form-label">Username</label>
@@ -15,9 +15,13 @@
         <label class="form-label">Password</label>
         {{ form.password }}
       </div>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit" class="btn-primary-s w-100 text-center" style="border:none;width:100%;">Sign in</button>
     </form>
-    <p class="sub mt-4 mb-0">Need an account? Ask your teacher — only staff can create student logins.</p>
+    <p class="sub mt-4 mb-0">Need an account? Ask your teacher. Only staff can create student logins.</p>
+    {% if allow_bootstrap %}
+    <p class="sub mt-3 mb-0"><a href="{% url 'bootstrap_admin' %}" style="color:var(--accent-2);">First-time setup: create the first teacher account</a></p>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
