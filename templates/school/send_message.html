@@ -1,21 +1,17 @@
-{% extends "base.html" %}
-{% block title %}Send message{% endblock %}
+{% extends "school/student_base.html" %}
+{% block title %}Compose{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card-subject p-4 p-md-5">
-      <h1 class="h4 fw-bold mb-4">New message</h1>
-      <form method="post">{% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold small">{{ field.label }}</label>
-          {{ field }}
-        </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-subject">Send</button>
-        <a href="{% url 'inbox' %}" class="btn btn-ghost">Cancel</a>
-      </form>
+<div class="topbar"><div class="greeting"><h1>Compose</h1></div></div>
+<div class="card-dark" style="max-width:560px;">
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">{{ field.label }}</label>
+      {{ field }}
     </div>
-  </div>
+    {% endfor %}
+    <button type="submit" class="btn-accent">Send</button>
+    <a href="{% url 'inbox' %}" class="btn-ghost-dark">Cancel</a>
+  </form>
 </div>
 {% endblock %}

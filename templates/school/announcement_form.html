@@ -1,9 +1,13 @@
-{% extends "base.html" %}
-{% block title %}New announcement{% endblock %}
+{% extends "school/student_base.html" %}
+{% block title %}Announcement{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-6"><div class="card-subject p-4 p-md-5">
-<h1 class="h4 fw-bold mb-4">New announcement</h1>
-<form method="post">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label fw-semibold small">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
-<button type="submit" class="btn btn-subject">Post</button> <a href="{% url 'dashboard' %}" class="btn btn-ghost">Cancel</a>
-</form></div></div></div>
+<div class="topbar"><div class="greeting"><h1>New announcement</h1></div></div>
+<div class="card-dark" style="max-width:560px;">
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3"><label class="small" style="color:var(--muted);">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+    <button type="submit" class="btn-accent">Post</button>
+  </form>
+</div>
 {% endblock %}

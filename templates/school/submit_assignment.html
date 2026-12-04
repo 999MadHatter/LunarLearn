@@ -1,28 +1,14 @@
-{% extends "base.html" %}
-{% block title %}Submit · {{ assignment.title }}{% endblock %}
+{% extends "school/student_base.html" %}
+{% block title %}Submit{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7">
-    <div class="card-subject p-4 p-md-5">
-      <h1 class="h4 fw-bold mb-1">{{ assignment.title }}</h1>
-      <p class="text-secondary small">Due {{ assignment.due_date|date:"M j, Y g:i A" }} · {{ assignment.max_points }} points</p>
-      {% if assignment.description %}<p class="mb-4">{{ assignment.description }}</p>{% endif %}
-      <form method="post" enctype="multipart/form-data">{% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold small">{{ field.label }}</label>
-          {{ field }}
-        </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-subject">Submit</button>
-        <a href="{% url 'student_section_detail' assignment.section_id %}" class="btn btn-ghost">Cancel</a>
-      </form>
-      {% if submission.grade is not None %}
-      <hr class="my-4">
-      <p class="mb-0"><strong>Grade:</strong> {{ submission.grade }} / {{ assignment.max_points }}</p>
-      {% if submission.feedback %}<p class="text-secondary small">{{ submission.feedback }}</p>{% endif %}
-      {% endif %}
-    </div>
-  </div>
+<div class="topbar"><div class="greeting"><h1>{{ assignment.title }}</h1><p>Due {{ assignment.due_date }}</p></div></div>
+<div class="card-dark" style="max-width:640px;">
+  <p class="small mb-3" style="color:var(--muted);">{{ assignment.description }}</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3"><label class="small" style="color:var(--muted);">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+    <button type="submit" class="btn-accent">Submit</button>
+  </form>
 </div>
 {% endblock %}

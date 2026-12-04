@@ -1,22 +1,13 @@
-{% extends "base.html" %}
-{% block title %}Request elective swap{% endblock %}
+{% extends "school/student_base.html" %}
+{% block title %}Elective swap{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card-subject p-4 p-md-5">
-      <h1 class="h4 fw-bold mb-1">Request elective swap</h1>
-      <p class="text-secondary small mb-4">{{ semester.name }} · One pending request at a time. Denied requests can be submitted again.</p>
-      <form method="post">{% csrf_token %}
-        {% for field in form %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold small">{{ field.label }}</label>
-          {{ field }}
-          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-        {% endfor %}
-        <button type="submit" class="btn btn-subject w-100">Submit request</button>
-      </form>
-    </div>
-  </div>
+<div class="topbar"><div class="greeting"><h1>Request elective swap</h1><p>{{ semester.name }}</p></div></div>
+<div class="card-dark" style="max-width:560px;">
+  <form method="post">{% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3"><label class="small" style="color:var(--muted);">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+    <button type="submit" class="btn-accent">Submit request</button>
+  </form>
 </div>
 {% endblock %}

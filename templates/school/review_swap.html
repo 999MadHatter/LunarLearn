@@ -1,25 +1,15 @@
-{% extends "base.html" %}
+{% extends "school/student_base.html" %}
 {% block title %}Review swap{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card-subject p-4 p-md-5">
-      <h1 class="h4 fw-bold mb-3">Review elective swap</h1>
-      <p><strong>Student:</strong> {{ swap.student.get_full_name|default:swap.student.username }}</p>
-      <p><strong>From:</strong> {{ swap.from_section }}</p>
-      <p><strong>To:</strong> {{ swap.to_section }}</p>
-      {% if swap.reason %}<p><strong>Reason:</strong> {{ swap.reason }}</p>{% endif %}
-      <form method="post" class="mt-4">{% csrf_token %}
-        <div class="mb-3">
-          <label class="form-label fw-semibold small">Teacher notes (optional)</label>
-          <textarea name="teacher_notes" class="form-control" rows="3"></textarea>
-        </div>
-        <div class="d-flex gap-2">
-          <button type="submit" name="action" value="approve" class="btn btn-subject">Approve</button>
-          <button type="submit" name="action" value="deny" class="btn btn-ghost">Deny (refund)</button>
-        </div>
-      </form>
-    </div>
-  </div>
+<div class="topbar"><div class="greeting"><h1>Review elective swap</h1></div></div>
+<div class="card-dark" style="max-width:560px;">
+  <p><strong>{{ swap.student.username }}</strong></p>
+  <p class="small" style="color:var(--muted);">{{ swap.from_section }} → {{ swap.to_section }}</p>
+  <p class="small">{{ swap.reason }}</p>
+  <form method="post">{% csrf_token %}
+    <textarea name="teacher_notes" class="form-control mb-2" rows="2" placeholder="Notes"></textarea>
+    <button name="action" value="approve" class="btn-accent">Approve</button>
+    <button name="action" value="deny" class="btn-ghost-dark">Deny</button>
+  </form>
 </div>
 {% endblock %}
