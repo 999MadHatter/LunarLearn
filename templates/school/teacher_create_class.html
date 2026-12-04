@@ -1,0 +1,37 @@
+{% extends "school/student_base.html" %}
+{% block title %}New class{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <h1>Create a class</h1>
+    <p>For virtual APA. You can add Meet links, lessons, and videos after.</p>
+  </div>
+</div>
+<div class="card-dark" style="max-width:560px;">
+  <form method="post">{% csrf_token %}
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Course code</label>
+      <input name="code" class="form-control" placeholder="e.g. ENV101" required>
+    </div>
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Course title</label>
+      <input name="title" class="form-control" placeholder="e.g. Environmental Science A" required>
+    </div>
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Section name</label>
+      <input name="section_name" class="form-control" value="Section A" required>
+    </div>
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Description (optional)</label>
+      <textarea name="description" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Google Meet URL (optional)</label>
+      <input name="meet_url" class="form-control" placeholder="https://meet.google.com/…">
+    </div>
+    <label class="small mb-3 d-block" style="color:var(--muted);"><input type="checkbox" name="is_elective"> Elective (students can request swaps)</label>
+    <button type="submit" class="btn-accent">Create class</button>
+    <a href="{% url 'dashboard' %}" class="btn-ghost-dark">Cancel</a>
+  </form>
+</div>
+{% endblock %}

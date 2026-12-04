@@ -1,15 +1,42 @@
 {% extends "school/student_base.html" %}
-{% block title %}Teacher dashboard{% endblock %}
+{% block title %}Teacher home{% endblock %}
 {% block content %}
 <div class="topbar">
   <div class="greeting">
     <h1>Teacher home</h1>
-    <p>Manage your sections, students, and classroom stream.</p>
+    <p>Classes, students, grades, and classroom tools for virtual APA.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'teacher_create_student' %}" class="btn-accent">+ Student account</a>
-    <a href="{% url 'create_assignment' %}" class="btn-ghost-dark">New assignment</a>
-    <a href="{% url 'create_announcement' %}" class="btn-ghost-dark">Announce</a>
+    <a href="{% url 'teacher_create_class' %}" class="btn-accent">+ New class</a>
+    <a href="{% url 'teacher_create_student' %}" class="btn-ghost-dark">+ Student</a>
+    <a href="{% url 'teacher_settings' %}" class="btn-ghost-dark">Settings</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card-dark text-center">
+      <div style="font-size:1.75rem;font-weight:800;">{{ sections|length }}</div>
+      <div class="small" style="color:var(--muted);">Classes</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card-dark text-center">
+      <div style="font-size:1.75rem;font-weight:800;">{{ student_count }}</div>
+      <div class="small" style="color:var(--muted);">Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card-dark text-center">
+      <div style="font-size:1.75rem;font-weight:800;">{{ ungraded|length }}</div>
+      <div class="small" style="color:var(--muted);">To grade</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card-dark text-center">
+      <div style="font-size:1.75rem;font-weight:800;">{{ pending_swaps|length }}</div>
+      <div class="small" style="color:var(--muted);">Swap requests</div>
+    </div>
   </div>
 </div>
 
@@ -17,38 +44,41 @@
   <div class="col-lg-7">
     <div class="card-dark mb-3">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 mb-0">My sections</h2>
-        <a href="{% url 'claim_sections' %}" class="small" style="color:var(--accent-2);">Claim a class →</a>
+        <h2 class="h6 mb-0">My classes</h2>
+        <a href="{% url 'claim_sections' %}" class="small" style="color:var(--accent-2);">Claim existing →</a>
       </div>
       {% for s in sections %}
-      <a href="{% url 'section_roster' s.id %}" class="d-flex justify-content-between align-items-center text-decoration-none mb-3" style="color:inherit;">
+      <a href="{% url 'section_roster' s.id %}" class="d-flex justify-content-between align-items-center text-decoration-none mb-3 pb-2" style="color:inherit;border-bottom:1px solid var(--border);">
         <div>
           <div class="fw-semibold">{{ s.course.code }} · {{ s.name }}</div>
-          <div class="small" style="color:var(--muted);">{{ s.semester.name }} · {{ s.enrolled_count }} students</div>
+          <div class="small" style="color:var(--muted);">{{ s.course.title }} · {{ s.enrolled_count }} students{% if s.meet_url %} · Meet ready{% endif %}</div>
         </div>
         <i class="bi bi-chevron-right" style="color:var(--muted);"></i>
       </a>
       {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">No sections yet. <a href="{% url 'claim_sections' %}" style="color:var(--accent-2);">Claim classes</a> you teach.</p>
+      <p class="small mb-2" style="color:var(--muted);">No classes yet.</p>
+      <a href="{% url 'teacher_create_class' %}" class="btn-accent btn-sm">Create a test class</a>
+      {% endfor %}
+    </div>
+
+    <div class="card-dark">
+      <h2 class="h6 mb-3">Students across your classes</h2>
+      {% for row in student_rows %}
+      <div class="d-flex justify-content-between mb-2">
+        <div>
+          <div class="fw-semibold small">{{ row.name }}</div>
+          <div class="small" style="color:var(--muted);">@{{ row.username }} · {{ row.classes }}</div>
+        </div>
+        <span class="small" style="color:var(--muted);">{{ row.graded }} graded</span>
+      </div>
+      {% empty %}
+      <p class="small mb-0" style="color:var(--muted);">Enroll students from a class page after you create one.</p>
       {% endfor %}
     </div>
   </div>
+
   <div class="col-lg-5">
     <div class="card-dark mb-3">
-      <h2 class="h6 mb-3">Pending elective swaps</h2>
-      {% for swap in pending_swaps %}
-      <div class="d-flex justify-content-between mb-2">
-        <div>
-          <div class="fw-semibold small">{{ swap.student.get_full_name|default:swap.student.username }}</div>
-          <div class="small" style="color:var(--muted);">{{ swap.from_section.course.code }} → {{ swap.to_section.course.code }}</div>
-        </div>
-        <a href="{% url 'review_swap' swap.id %}" class="btn-accent btn-sm">Review</a>
-      </div>
-      {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">None pending.</p>
-      {% endfor %}
-    </div>
-    <div class="card-dark">
       <h2 class="h6 mb-3">Needs grading</h2>
       {% for sub in ungraded %}
       <div class="d-flex justify-content-between mb-2">
@@ -56,11 +86,34 @@
           <div class="fw-semibold small">{{ sub.assignment.title }}</div>
           <div class="small" style="color:var(--muted);">{{ sub.student.get_full_name|default:sub.student.username }}</div>
         </div>
-        <a href="{% url 'grade_submission' sub.id %}" class="btn-ghost-dark btn-sm">Grade</a>
+        <a href="{% url 'grade_submission' sub.id %}" class="btn-accent btn-sm">Grade</a>
       </div>
       {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">All caught up.</p>
+      <p class="small mb-0" style="color:var(--muted);">Nothing waiting.</p>
       {% endfor %}
+    </div>
+
+    <div class="card-dark mb-3">
+      <h2 class="h6 mb-3">Elective swaps</h2>
+      {% for swap in pending_swaps %}
+      <div class="d-flex justify-content-between mb-2">
+        <div class="small">{{ swap.student.username }}: {{ swap.from_section.course.code }} → {{ swap.to_section.course.code }}</div>
+        <a href="{% url 'review_swap' swap.id %}" class="btn-ghost-dark btn-sm">Review</a>
+      </div>
+      {% empty %}
+      <p class="small mb-0" style="color:var(--muted);">None pending.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-dark">
+      <h2 class="h6 mb-2">Quick links</h2>
+      <div class="d-grid gap-2">
+        <a href="{% url 'create_assignment' %}" class="btn-ghost-dark text-start">New assignment</a>
+        <a href="{% url 'create_lesson' %}" class="btn-ghost-dark text-start">New lesson / video</a>
+        <a href="{% url 'create_announcement' %}" class="btn-ghost-dark text-start">School announcement</a>
+        <a href="{% url 'teacher_settings' %}" class="btn-ghost-dark text-start">Chat &amp; feature settings</a>
+        <a href="{% url 'seed_demo' %}" class="btn-ghost-dark text-start">Load demo data</a>
+      </div>
     </div>
   </div>
 </div>

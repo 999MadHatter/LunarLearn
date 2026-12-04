@@ -1,0 +1,39 @@
+{% extends "school/student_base.html" %}
+{% block title %}Teacher settings{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <h1>Teacher settings</h1>
+    <p>Chat rules and features for your students. More options will land here over time.</p>
+  </div>
+</div>
+<div class="card-dark" style="max-width:560px;">
+  <form method="post">{% csrf_token %}
+    <label class="d-flex justify-content-between align-items-center mb-3">
+      <span>School chatroom enabled</span>
+      <input type="checkbox" name="chat_enabled" {% if ts.chat_enabled %}checked{% endif %}>
+    </label>
+    <label class="d-flex justify-content-between align-items-center mb-3">
+      <span>Block links in chat</span>
+      <input type="checkbox" name="chat_block_links" {% if ts.chat_block_links %}checked{% endif %}>
+    </label>
+    <div class="mb-3">
+      <label class="small" style="color:var(--muted);">Max chat messages per 10 minutes</label>
+      <input type="number" name="chat_max_per_10min" value="{{ ts.chat_max_per_10min }}" min="1" max="100" class="form-control">
+    </div>
+    <label class="d-flex justify-content-between align-items-center mb-3">
+      <span>Student tools (calculator, timer, notepad)</span>
+      <input type="checkbox" name="tools_enabled" {% if ts.tools_enabled %}checked{% endif %}>
+    </label>
+    <label class="d-flex justify-content-between align-items-center mb-3">
+      <span>Elective swap requests</span>
+      <input type="checkbox" name="elective_swaps_enabled" {% if ts.elective_swaps_enabled %}checked{% endif %}>
+    </label>
+    <label class="d-flex justify-content-between align-items-center mb-3">
+      <span>Unlock games area (coming soon)</span>
+      <input type="checkbox" name="games_unlocked" {% if ts.games_unlocked %}checked{% endif %}>
+    </label>
+    <button type="submit" class="btn-accent">Save settings</button>
+  </form>
+</div>
+{% endblock %}
