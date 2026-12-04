@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Grade submission{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card-subject p-4 p-md-5">
+      <h1 class="h4 fw-bold mb-3">Grade submission</h1>
+      <p><strong>Student:</strong> {{ submission.student.get_full_name|default:submission.student.username }}</p>
+      <p><strong>Assignment:</strong> {{ submission.assignment.title }}</p>
+      {% if submission.content %}<div class="bg-light rounded p-3 mb-3 small">{{ submission.content }}</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-subject">Save grade</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

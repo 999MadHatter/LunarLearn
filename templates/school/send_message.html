@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Send message{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card-subject p-4 p-md-5">
+      <h1 class="h4 fw-bold mb-4">New message</h1>
+      <form method="post">{% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-subject">Send</button>
+        <a href="{% url 'inbox' %}" class="btn btn-ghost">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
