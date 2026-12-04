@@ -1,8 +1,8 @@
 """
 Django settings for Subject (Anderson Preparatory Academy).
-Supports local SQLite, Wasmer, and Supabase Postgres via DATABASE_URL.
+Wasmer Edge uses SQLite in /tmp. Optional Postgres later via DATABASE_URL
+when the host supports psycopg (not required to boot).
 """
-
 from pathlib import Path
 import os
 from dotenv import load_dotenv
@@ -16,8 +16,10 @@ DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv(
     'DJANGO_ALLOWED_HOSTS',
-    'localhost,127.0.0.1,.wasmer.app,.wasmer.dev,lunarlearn.wasmer.app'
+    'localhost,127.0.0.1,.wasmer.app,.wasmer.dev,lunarlearn.wasmer.app,*'
 ).split(',') if h.strip()]
+if '*' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('*')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -60,51 +62,31 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database priority:
-# 1) DATABASE_URL (Supabase / Postgres)
-# 2) DB_HOST style (Wasmer MySQL)
-# 3) SQLite in /tmp
+# Default: SQLite (works on Wasmer). Only use Postgres if explicitly enabled
+# and the driver is importable (psycopg is optional / not on wasix).
+USE_POSTGRES = os.getenv('USE_POSTGRES', '').lower() in ('1', 'true', 'yes')
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
-if DATABASE_URL:
+
+if USE_POSTGRES and DATABASE_URL:
     try:
-        import dj_database_url
+        import dj_database_url  # optional
         DATABASES = {
             'default': dj_database_url.parse(
-                DATABASE_URL,
-                conn_max_age=600,
-                ssl_require=True,
+                DATABASE_URL, conn_max_age=600, ssl_require=True
             )
         }
     except Exception:
-        # Fallback parse without package edge cases
         DATABASES = {
             'default': {
-                'ENGINE': 'django.db.backends.postgresql',
-                'NAME': os.getenv('DB_NAME', 'postgres'),
-                'USER': os.getenv('DB_USER', 'postgres'),
-                'PASSWORD': os.getenv('DB_PASSWORD', ''),
-                'HOST': os.getenv('DB_HOST', ''),
-                'PORT': os.getenv('DB_PORT', '5432'),
-                'OPTIONS': {'sslmode': 'require'},
+                'ENGINE': 'django.db.backends.sqlite3',
+                'NAME': os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3'),
             }
         }
-elif os.getenv('DB_HOST'):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': os.environ.get('DB_NAME', ''),
-            'USER': os.environ.get('DB_USERNAME', ''),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ['DB_HOST'],
-            'PORT': os.environ.get('DB_PORT', ''),
-        }
-    }
 else:
-    db_path = os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3')
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': db_path,
+            'NAME': os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3'),
         }
     }
 
@@ -148,8 +130,6 @@ if not DEBUG:
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv(
         'CSRF_TRUSTED_ORIGINS',
-        'https://lunarlearn.wasmer.app'
+        'https://lunarlearn.wasmer.app,https://*.wasmer.app'
     ).split(',') if o.strip()
 ]
-if 'https://lunarlearn.wasmer.app' not in CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS.append('https://lunarlearn.wasmer.app')

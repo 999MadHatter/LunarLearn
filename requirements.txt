@@ -2,5 +2,3 @@ Django>=5.0,<7.0
 python-dotenv>=1.0
 uvicorn>=0.30
 whitenoise>=6.6
-psycopg[binary]>=3.1
-dj-database-url>=2.1

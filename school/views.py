@@ -15,7 +15,6 @@ from .models import (
     Profile, Semester, Section, Enrollment, ElectiveSwapRequest,
     Lesson, Assignment, Submission, Message, Announcement,
 )
-from .decorators import student_required, teacher_required
 
 
 def home(request):
@@ -25,9 +24,13 @@ def home(request):
         return render(request, "school/home.html")
     except Exception as e:
         return HttpResponse(
-            "<h1>Subject</h1><p>Anderson Preparatory Academy</p>"
-            "<p><a href='/login/'>Login</a> | <a href='/signup/'>Sign up</a></p>"
-            f"<!-- {type(e).__name__}: {e} -->",
+            "<!DOCTYPE html><html><head><title>Subject</title>"
+            "<style>body{font-family:system-ui;background:#0b0618;color:#fff;display:flex;"
+            "align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}"
+            "a{color:#a78bfa}</style></head><body>"
+            "<div><h1>Subject.</h1><p>Anderson Preparatory Academy</p>"
+            "<p><a href='/login/'>Login</a> · <a href='/health/'>Health</a></p>"
+            f"<!-- {type(e).__name__}: {e} --></div></body></html>",
             content_type="text/html",
         )
 
@@ -55,63 +58,13 @@ def logout_view(request):
     return redirect("login")
 
 
-def signup_view(request):
-    if request.user.is_authenticated:
-        return redirect("dashboard")
-    form = StudentSignUpForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        messages.success(request, "Account created! You are now logged in.")
-        return redirect("dashboard")
-    return render(request, "school/signup.html", {"form": form})
-
-
 @login_required
 def dashboard(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if profile.role in ("teacher", "admin"):
         return teacher_dashboard(request)
+    from .views_student_dash import student_dashboard
     return student_dashboard(request)
-
-
-@login_required
-def student_dashboard(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    if profile.role != "student":
-        return redirect("dashboard")
-    current_sem = Semester.objects.filter(is_current=True).first()
-    enrollments = Enrollment.objects.filter(
-        student=request.user, is_active=True
-    ).select_related("section__course", "section__teacher", "section__semester")
-    if current_sem:
-        enrollments = enrollments.filter(section__semester=current_sem)
-
-    section_ids = list(enrollments.values_list("section_id", flat=True))
-    assignments = Assignment.objects.filter(
-        section_id__in=section_ids, is_published=True
-    ).select_related("section__course").order_by("due_date")[:10]
-
-    announcements = Announcement.objects.filter(
-        Q(section_id__in=section_ids) | Q(section__isnull=True)
-    ).order_by("-is_pinned", "-created_at")[:8]
-
-    pending_swaps = ElectiveSwapRequest.objects.filter(
-        student=request.user, status="pending"
-    ).select_related("from_section__course", "to_section__course")
-
-    unread = Message.objects.filter(recipient=request.user, is_read=False).count()
-
-    return render(request, "school/student_dashboard.html", {
-        "enrollments": enrollments,
-        "assignments": assignments,
-        "announcements": announcements,
-        "pending_swaps": pending_swaps,
-        "current_sem": current_sem,
-        "unread_count": unread,
-        "role": "student",
-        "nav": "home",
-    })
 
 
 @login_required
@@ -119,26 +72,21 @@ def teacher_dashboard(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     if profile.role not in ("teacher", "admin"):
         return redirect("dashboard")
-    sections = Section.objects.filter(teacher=request.user).select_related(
-        "course", "semester"
-    )
+    sections = Section.objects.filter(teacher=request.user).select_related("course", "semester")
     pending_swaps = ElectiveSwapRequest.objects.filter(
-        status="pending",
-        from_section__teacher=request.user,
+        status="pending", from_section__teacher=request.user,
     ).select_related("student", "from_section__course", "to_section__course")
-
     recent_subs = Submission.objects.filter(
         assignment__section__teacher=request.user, grade__isnull=True
     ).select_related("student", "assignment").order_by("-submitted_at")[:10]
-
     unread = Message.objects.filter(recipient=request.user, is_read=False).count()
-
     return render(request, "school/teacher_dashboard.html", {
         "sections": sections,
         "pending_swaps": pending_swaps,
         "ungraded": recent_subs,
         "unread_count": unread,
-        "role": "teacher",
+        "role": profile.role,
+        "nav": "home",
     })
 
 
@@ -155,6 +103,7 @@ def student_section_detail(request, section_id):
         for s in Submission.objects.filter(student=request.user, assignment__section=section)
     }
     announcements = Announcement.objects.filter(section=section).order_by("-is_pinned", "-created_at")
+    profile, _ = Profile.objects.get_or_create(user=request.user)
     return render(request, "school/student_section_detail.html", {
         "section": section,
         "lessons": lessons,
@@ -162,17 +111,14 @@ def student_section_detail(request, section_id):
         "submissions": submissions,
         "announcements": announcements,
         "nav": "classroom",
+        "role": profile.role,
     })
 
 
 @login_required
 def section_roster(request, section_id):
-    section = get_object_or_404(Section, id=section_id, teacher=request.user)
-    enrollments = Enrollment.objects.filter(section=section, is_active=True).select_related("student")
-    return render(request, "school/section_roster.html", {
-        "section": section,
-        "enrollments": enrollments,
-    })
+    from .views_section_hub import section_roster as hub
+    return hub(request, section_id)
 
 
 @login_required
@@ -181,14 +127,12 @@ def request_swap(request):
     if not current_sem:
         messages.warning(request, "No current semester is set. Ask an admin.")
         return redirect("dashboard")
-
     existing = ElectiveSwapRequest.objects.filter(
         student=request.user, semester=current_sem, status="pending"
     ).first()
     if existing:
         messages.info(request, "You already have a pending swap request for this semester.")
         return redirect("dashboard")
-
     form = ElectiveSwapRequestForm(
         request.POST or None, student=request.user, semester=current_sem
     )
@@ -200,7 +144,7 @@ def request_swap(request):
         try:
             swap.full_clean()
             swap.save()
-            messages.success(request, "Swap request submitted. A teacher will review it.")
+            messages.success(request, "Swap request submitted.")
             return redirect("dashboard")
         except Exception as e:
             messages.error(request, str(e))
@@ -210,10 +154,7 @@ def request_swap(request):
 @login_required
 def review_swap(request, swap_id):
     swap = get_object_or_404(
-        ElectiveSwapRequest,
-        id=swap_id,
-        status="pending",
-        from_section__teacher=request.user,
+        ElectiveSwapRequest, id=swap_id, status="pending", from_section__teacher=request.user,
     )
     if request.method == "POST":
         action = request.POST.get("action")
@@ -226,12 +167,10 @@ def review_swap(request, swap_id):
                 student=swap.student, section=swap.from_section, is_active=True
             ).update(is_active=False)
             Enrollment.objects.update_or_create(
-                student=swap.student,
-                section=swap.to_section,
-                defaults={"is_active": True},
+                student=swap.student, section=swap.to_section, defaults={"is_active": True},
             )
             swap.status = "approved"
-            messages.success(request, "Swap approved. Enrollment updated.")
+            messages.success(request, "Swap approved.")
         else:
             swap.status = "denied"
             messages.info(request, "Swap denied. Student may request again.")
@@ -246,8 +185,7 @@ def submit_assignment(request, assignment_id):
     if not Enrollment.objects.filter(
         student=request.user, section=assignment.section, is_active=True
     ).exists():
-        return HttpResponseForbidden("Not enrolled in this section.")
-
+        return HttpResponseForbidden("Not enrolled.")
     submission, _ = Submission.objects.get_or_create(
         assignment=assignment, student=request.user
     )
@@ -316,7 +254,10 @@ def inbox(request):
     messages_list = Message.objects.filter(recipient=request.user).select_related(
         "sender"
     ).order_by("-sent_at")[:50]
-    return render(request, "school/inbox.html", {"messages_list": messages_list, "nav": "messages"})
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return render(request, "school/inbox.html", {
+        "messages_list": messages_list, "nav": "messages", "role": profile.role,
+    })
 
 
 @login_required
@@ -325,7 +266,8 @@ def view_message(request, message_id):
     if not msg.is_read:
         msg.is_read = True
         msg.save(update_fields=["is_read"])
-    return render(request, "school/view_message.html", {"msg": msg, "nav": "messages"})
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return render(request, "school/view_message.html", {"msg": msg, "nav": "messages", "role": profile.role})
 
 
 @login_required
@@ -337,7 +279,8 @@ def send_message(request):
         msg.save()
         messages.success(request, "Message sent.")
         return redirect("inbox")
-    return render(request, "school/send_message.html", {"form": form, "nav": "messages"})
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return render(request, "school/send_message.html", {"form": form, "nav": "messages", "role": profile.role})
 
 
 @login_required
@@ -348,13 +291,15 @@ def seed_demo_view(request):
     if not settings.DEBUG:
         return HttpResponseForbidden("Seed disabled when DEBUG is False.")
     out = StringIO()
-    call_command("seed_demo", stdout=out)
-    # Also enroll the logged-in student in the demo sections
+    try:
+        call_command("seed_demo", stdout=out)
+    except Exception as e:
+        messages.error(request, f"Seed error: {e}")
+        return redirect("dashboard")
     Profile.objects.get_or_create(user=request.user, defaults={"role": "student"})
     for section in Section.objects.filter(semester__is_current=True):
-        Enrollment.objects.get_or_create(
+        Enrollment.objects.update_or_create(
             student=request.user, section=section, defaults={"is_active": True}
         )
-        Enrollment.objects.filter(student=request.user, section=section).update(is_active=True)
     messages.success(request, "Demo courses loaded into your account!")
     return redirect("dashboard")
