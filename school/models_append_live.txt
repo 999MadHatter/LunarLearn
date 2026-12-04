@@ -1,0 +1,1 @@
+LiveSession and AttendanceRecord should be in models.py - migration 0004 creates tables.

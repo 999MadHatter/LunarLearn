@@ -4,7 +4,11 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from .models import Profile, Semester, Enrollment, Submission, Section, Course
 from .forms import StudentSignUpForm
-from .decorators import teacher_required
+
+
+def _role(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return profile.role
 
 
 @login_required
@@ -19,6 +23,7 @@ def classroom(request):
             "current_sem": current_sem,
             "nav": "classroom",
             "is_teacher": True,
+            "role": profile.role,
         })
     enrollments = Enrollment.objects.filter(
         student=request.user, is_active=True
@@ -30,17 +35,13 @@ def classroom(request):
         "current_sem": current_sem,
         "nav": "classroom",
         "is_teacher": False,
+        "role": profile.role,
     })
 
 
 @login_required
 def tools(request):
-    return render(request, "school/tools.html", {"nav": "tools"})
-
-
-@login_required
-def chatroom(request):
-    return render(request, "school/chatroom.html", {"nav": "chat"})
+    return render(request, "school/tools.html", {"nav": "tools", "role": _role(request)})
 
 
 @login_required
@@ -51,6 +52,7 @@ def my_scores(request):
     return render(request, "school/my_scores.html", {
         "graded": graded,
         "nav": "scores",
+        "role": _role(request),
     })
 
 
@@ -83,6 +85,7 @@ def teacher_create_student(request):
     return render(request, "school/teacher_create_student.html", {
         "form": form,
         "nav": "settings",
+        "role": profile.role,
     })
 
 
@@ -100,14 +103,9 @@ def claim_sections(request):
             section.save(update_fields=["teacher"])
             messages.success(request, f"You now teach {section}.")
             return redirect("dashboard")
-    open_sections = Section.objects.filter(
-        teacher__isnull=True
-    ).select_related("course", "semester") | Section.objects.filter(
-        teacher=request.user
-    ).select_related("course", "semester")
-    # Show unassigned primarily
     open_sections = Section.objects.filter(teacher__isnull=True).select_related("course", "semester")
     return render(request, "school/claim_sections.html", {
         "open_sections": open_sections,
         "nav": "classroom",
+        "role": profile.role,
     })
