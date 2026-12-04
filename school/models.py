@@ -216,3 +216,17 @@ class Announcement(models.Model):
     def __str__(self):
         scope = self.section if self.section else 'School-wide'
         return f"{scope}: {self.title}"
+
+
+class ChatMessage(models.Model):
+    """School-wide moderated chat. Teachers can hide messages."""
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='chat_messages')
+    body = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_hidden = models.BooleanField(default=False, help_text='Teachers can hide inappropriate messages')
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.author.username}: {self.body[:40]}"
