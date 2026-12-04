@@ -134,7 +134,8 @@ class ElectiveSwapRequest(models.Model):
 class Lesson(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons')
     title = models.CharField(max_length=200)
-    content = models.TextField(blank=True, help_text='HTML or plain text for now')
+    content = models.TextField(blank=True, help_text='Lesson text / notes')
+    video_url = models.URLField(blank=True, help_text='YouTube or other video URL for virtual learning')
     order = models.PositiveIntegerField(default=0)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -232,7 +233,6 @@ class ChatMessage(models.Model):
 
 
 class LiveSession(models.Model):
-    """Scheduled live class (Google Meet)."""
     section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name='live_sessions')
     title = models.CharField(max_length=200, default='Live class')
     starts_at = models.DateTimeField()
@@ -270,3 +270,18 @@ class AttendanceRecord(models.Model):
 
     def __str__(self):
         return f"{self.student.username} – {self.session} – {self.status}"
+
+
+class TeacherSettings(models.Model):
+    """Per-teacher feature toggles (chat, tools, games, swaps)."""
+    teacher = models.OneToOneField(User, on_delete=models.CASCADE, related_name='teacher_settings')
+    chat_enabled = models.BooleanField(default=True)
+    chat_block_links = models.BooleanField(default=True)
+    chat_max_per_10min = models.PositiveIntegerField(default=20)
+    games_unlocked = models.BooleanField(default=False, help_text='Students can open the games area')
+    tools_enabled = models.BooleanField(default=True)
+    elective_swaps_enabled = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Settings for {self.teacher.username}"
