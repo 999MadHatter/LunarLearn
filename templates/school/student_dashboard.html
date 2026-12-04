@@ -3,7 +3,7 @@
 {% block content %}
 <div class="topbar">
   <div class="greeting">
-    <h1>Good {% now "H" as hour %}{% if hour|add:0 < 12 %}morning{% elif hour|add:0 < 17 %}afternoon{% else %}evening{% endif %}, <em>{{ user.first_name|default:user.username|upper }}</em></h1>
+    <h1>Welcome back, <em>{{ user.first_name|default:user.username }}</em></h1>
     <p>Learning is the point. Enjoy it.</p>
   </div>
   <div class="user-chip">
@@ -30,7 +30,7 @@
               <span style="color:var(--muted);">Course</span>
               <span style="color:var(--green);">In progress</span>
             </div>
-            <div class="progress-slim mt-2"><span style="width: {{ e.progress|default:15 }}%;"></span></div>
+            <div class="progress-slim mt-2"><span style="width: 20%;"></span></div>
           </div>
         </a>
       </div>
@@ -38,7 +38,7 @@
       <div class="col-12">
         <div class="card-dark">
           <p class="mb-2" style="color:var(--muted);">No enrollments yet.</p>
-          <p class="small mb-3" style="color:var(--muted);">Load demo courses or ask a teacher to enroll you.</p>
+          <p class="small mb-3" style="color:var(--muted);">Load demo courses so you can explore the full student experience.</p>
           <a href="{% url 'seed_demo' %}" class="btn btn-accent btn-sm">Load demo courses</a>
         </div>
       </div>
@@ -73,19 +73,18 @@
         <span class="badge" style="background:var(--accent);">Keep going!</span>
       </div>
       <div class="d-flex justify-content-between text-center small" style="color:var(--muted);">
-        {% for d in "MTWTF" %}
-        <div>
-          <div>{{ d }}</div>
-          <div style="font-size:1.1rem;color:var(--orange);">🔥</div>
-        </div>
-        {% endfor %}
+        <div><div>M</div><div style="color:var(--orange);">🔥</div></div>
+        <div><div>T</div><div style="color:var(--orange);">🔥</div></div>
+        <div><div>W</div><div style="color:var(--orange);">🔥</div></div>
+        <div><div>T</div><div style="color:var(--orange);">🔥</div></div>
+        <div><div>F</div><div style="color:var(--orange);">🔥</div></div>
       </div>
     </div>
 
     <div class="card-dark mb-3">
       <h2 class="h6 mb-3">Quick tools</h2>
       <div class="d-grid gap-2">
-        <a href="{% url 'tools' %}?open=calc" class="btn btn-ghost-dark text-start"><i class="bi bi-calculator me-2"></i> Calculator</a>
+        <a href="{% url 'tools' %}" class="btn btn-ghost-dark text-start"><i class="bi bi-calculator me-2"></i> Calculator</a>
         <a href="{% url 'chatroom' %}" class="btn btn-ghost-dark text-start"><i class="bi bi-chat-dots me-2"></i> Chatroom</a>
         <a href="{% url 'inbox' %}" class="btn btn-ghost-dark text-start"><i class="bi bi-envelope me-2"></i> Messages{% if unread_count %} <span class="badge bg-danger">{{ unread_count }}</span>{% endif %}</a>
         <a href="{% url 'request_swap' %}" class="btn btn-ghost-dark text-start"><i class="bi bi-arrow-left-right me-2"></i> Elective swap</a>
