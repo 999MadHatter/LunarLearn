@@ -1,0 +1,32 @@
+{% extends "school/student_base.html" %}
+{% block title %}Games{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="greeting">
+    <h1>Games</h1>
+    <p>{% if unlocked %}Unlocked by your teachers. More games will appear here over time.{% else %}Locked for now. Finish classwork and ask a teacher to unlock games.{% endif %}</p>
+  </div>
+</div>
+{% if unlocked %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card-dark text-center">
+      <div style="font-size:2rem;">🎯</div>
+      <div class="fw-semibold mt-2">Focus break</div>
+      <p class="small" style="color:var(--muted);">Coming soon: short skill games after lessons.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-dark text-center">
+      <div style="font-size:2rem;">🧠</div>
+      <div class="fw-semibold mt-2">Quiz race</div>
+      <p class="small" style="color:var(--muted);">Coming soon: race the clock on review questions.</p>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card-dark">
+  <p class="mb-0" style="color:var(--muted);">Games stay off until a teacher turns them on in Teacher settings.</p>
+</div>
+{% endif %}
+{% endblock %}
