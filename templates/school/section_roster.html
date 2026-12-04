@@ -1,25 +1,52 @@
-{% extends "base.html" %}
-{% block title %}Roster · {{ section.course.code }}{% endblock %}
+{% extends "school/student_base.html" %}
+{% block title %}{{ section.course.code }} · Roster{% endblock %}
 {% block content %}
-<div class="mb-4">
-  <a href="{% url 'dashboard' %}" class="text-decoration-none small text-secondary"><i class="bi bi-arrow-left"></i> Dashboard</a>
-  <h1 class="h3 fw-bold mt-2">{{ section.course.code }} · {{ section.name }}</h1>
-  <p class="text-secondary">Roster · {{ enrollments|length }} students</p>
+<div class="topbar">
+  <div class="greeting">
+    <a href="{% url 'dashboard' %}" class="small" style="color:var(--muted);text-decoration:none;"><i class="bi bi-arrow-left"></i> Dashboard</a>
+    <h1 class="mt-2">{{ section.course.code }} · {{ section.name }}</h1>
+    <p>{{ section.course.title }} · {{ enrollments|length }} students</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if section.meet_url %}
+    <a href="{{ section.meet_url }}" target="_blank" rel="noopener" class="btn-accent"><i class="bi bi-camera-video"></i> Meet</a>
+    {% endif %}
+    <a href="{% url 'create_announcement' %}" class="btn-ghost-dark">Announce</a>
+    <a href="{% url 'create_assignment' %}" class="btn-ghost-dark">Assignment</a>
+  </div>
 </div>
-<div class="card-subject p-4">
-  <table class="table align-middle mb-0">
-    <thead><tr><th>Student</th><th>Email</th><th>Enrolled</th></tr></thead>
-    <tbody>
-    {% for e in enrollments %}
-    <tr>
-      <td class="fw-semibold">{{ e.student.get_full_name|default:e.student.username }}</td>
-      <td class="text-secondary small">{{ e.student.email }}</td>
-      <td class="small">{{ e.enrolled_at|date:"M j, Y" }}</td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="3" class="text-secondary">No students enrolled.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-dark">
+      <h2 class="h6 mb-3">Roster</h2>
+      {% for e in enrollments %}
+      <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom:1px solid var(--border);">
+        <div>
+          <div class="fw-semibold">{{ e.student.get_full_name|default:e.student.username }}</div>
+          <div class="small" style="color:var(--muted);">{{ e.student.email }} · @{{ e.student.username }}</div>
+        </div>
+        <span class="small" style="color:var(--muted);">{{ e.enrolled_at|date:"M j" }}</span>
+      </div>
+      {% empty %}
+      <p class="small mb-0" style="color:var(--muted);">No students yet. Enroll one below.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-dark mb-3">
+      <h2 class="h6 mb-3">Enroll student</h2>
+      <form method="post" action="{% url 'enroll_student' section.id %}">
+        {% csrf_token %}
+        <label class="small" style="color:var(--muted);">Username</label>
+        <input name="username" class="form-control mb-3" style="background:#0f1420;border-color:var(--border);color:#fff;" placeholder="student username" required>
+        <button type="submit" class="btn-accent">Add to class</button>
+      </form>
+    </div>
+    <div class="card-dark">
+      <h2 class="h6 mb-2">Classroom stream</h2>
+      <p class="small mb-0" style="color:var(--muted);">Post announcements and assignments from the buttons above. Students see them on their dashboard and section page.</p>
+    </div>
+  </div>
 </div>
 {% endblock %}
