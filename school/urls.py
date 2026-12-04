@@ -10,6 +10,12 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
 
+    path('classroom/', views.classroom, name='classroom'),
+    path('tools/', views.tools, name='tools'),
+    path('chatroom/', views.chatroom, name='chatroom'),
+    path('scores/', views.my_scores, name='my_scores'),
+    path('settings/', views.settings_view, name='settings'),
+
     path('section/<int:section_id>/', views.student_section_detail, name='student_section_detail'),
     path('swap/request/', views.request_swap, name='request_swap'),
     path('assignment/<int:assignment_id>/submit/', views.submit_assignment, name='submit_assignment'),
