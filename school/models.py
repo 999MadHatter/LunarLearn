@@ -14,7 +14,6 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
     grade_level = models.PositiveSmallIntegerField(null=True, blank=True, help_text='9-12 for high school.')
-    # Avatar URL or path (no Pillow required for Wasmer/wasm deploy)
     avatar = models.CharField(max_length=500, blank=True, default='')
 
     def __str__(self):
@@ -70,6 +69,7 @@ class Section(models.Model):
     teacher = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='teaching_sections', limit_choices_to={'profile__role': 'teacher'})
     name = models.CharField(max_length=100, help_text='e.g. Period 3 or Section A')
     max_students = models.PositiveIntegerField(default=30)
+    meet_url = models.URLField(blank=True, help_text='Google Meet link for live classes')
 
     class Meta:
         unique_together = [('course', 'semester', 'name')]
