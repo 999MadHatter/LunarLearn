@@ -9,6 +9,7 @@ from .views_dashboard_router import dashboard
 from .views_login import login_view, logout_view
 from . import views_teacher
 from . import views_games
+from . import views_gradebook
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -35,6 +36,7 @@ urlpatterns = [
     path('teacher/class/new/', views_teacher.teacher_create_class, name='teacher_create_class'),
     path('teacher/settings/', views_teacher.teacher_settings, name='teacher_settings'),
     path('teacher/section/<int:section_id>/enroll/', setup_views.enroll_student, name='enroll_student'),
+    path('teacher/section/<int:section_id>/gradebook/', views_gradebook.section_gradebook, name='section_gradebook'),
 
     path('section/<int:section_id>/', views.student_section_detail, name='student_section_detail'),
     path('swap/request/', views.request_swap, name='request_swap'),
