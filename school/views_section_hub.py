@@ -54,4 +54,5 @@ def section_roster(request, section_id):
         "enrollments": enrollments,
         "announcements": announcements,
         "nav": "classroom",
+        "role": profile.role,
     })
