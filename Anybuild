@@ -1,11 +1,11 @@
-# Generated / hand-written for Subject (Django)
+# Subject (Django) – Wasmer / Anybuild
 # https://anybuild.run
 
 load("//anybuild/tools:python.bzl", "python_build", "python_config", "python_serve")
 
 config = python_config(
     schema = 1,
-    python_version = "3.12",
+    python_version = "3.13",
     python_framework = "django",
     wsgi_application = "config.wsgi.application",
     commands = {
