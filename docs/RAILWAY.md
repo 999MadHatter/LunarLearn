@@ -1,52 +1,56 @@
-# Railway Postgres + Subject
+# Deploy Subject on Railway (persistent logins)
 
-## Why Wasmer failed
+Wasmer cannot keep student/teacher accounts:
+- SQLite lives in `/tmp` and can reset
+- Postgres drivers (`psycopg`) do not work on Wasmer WASM
 
-Wasmer builds for **WASM** and does not ship a working `psycopg` / `psycopg2` wheel.
-Django then crashes with:
+**Fix:** run the Django app on Railway next to your Railway Postgres.
 
-```text
-ImproperlyConfigured: Error loading psycopg2 or psycopg module
-```
+## Steps
 
-The app now **falls back to SQLite** on Wasmer when the driver is missing so deploys succeed.
-SQLite on Wasmer can still reset on redeploy.
+1. Open your Railway project that already has **Postgres**.
+2. **New** → **GitHub Repository** → select `999MadHatter/LunarLearn`.
+3. Railway builds from `main` with Nixpacks.
 
-## Recommended: run the app on Railway (same place as Postgres)
-
-1. Railway project (you already have Postgres).
-2. **New** → **GitHub Repository** → `999MadHatter/LunarLearn`.
-3. Add variables on the **web service** (not only Postgres):
+### Variables on the **web service** (not only on Postgres)
 
 ```env
-DJANGO_SECRET_KEY=long-random-string
+DJANGO_SECRET_KEY=generate-a-long-random-string
 DJANGO_DEBUG=True
 DJANGO_ALLOWED_HOSTS=.up.railway.app,localhost
-CSRF_TRUSTED_ORIGINS=https://YOUR-APP.up.railway.app
+CSRF_TRUSTED_ORIGINS=https://YOUR-SERVICE.up.railway.app
 USE_POSTGRES=true
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 ```
 
-Railway can inject the internal URL with `${{Postgres.DATABASE_URL}}` when the app is in the same project.
+How to set `DATABASE_URL`:
+- In the web service → **Variables** → **Add variable** → **Reference** → pick your Postgres service’s `DATABASE_URL`
+- Or use Railway’s variable reference UI so it injects the **internal** URL (works because app and DB are in the same project)
 
-4. Start command examples:
+Do **not** use `postgres.railway.internal` from outside Railway (Wasmer). Inside Railway it is correct.
 
-```bash
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py collectstatic --noinput
-uvicorn config.asgi:application --host 0.0.0.0 --port $PORT
+### After first deploy
+
+1. Open `https://YOUR-SERVICE.up.railway.app/setup/migrate/` — should show `ok=True`
+2. Open `/setup/bootstrap/` — create your **one** teacher account
+3. Sign out and sign back in — it should work every time
+4. `/setup/seed-curriculum/` as teacher — install premade lessons
+
+### Optional domain
+
+Railway → Settings → generate domain, then update:
+
+```env
+DJANGO_ALLOWED_HOSTS=.up.railway.app,your.custom.domain
+CSRF_TRUSTED_ORIGINS=https://YOUR-SERVICE.up.railway.app,https://your.custom.domain
 ```
 
-Add to `requirements.txt` for Railway (Linux):
+### Security
 
-```text
-psycopg[binary]>=3.1
-```
+- Rotate any Postgres password that was pasted into chat or Wasmer logs
+- Never commit real `DATABASE_URL` to GitHub
+- Later set `DJANGO_DEBUG=False` for real students
 
-5. After deploy: open the Railway URL → `/setup/bootstrap/` → Install curricula.
+### Wasmer
 
-## Security
-
-- Rotate the Postgres password if it was pasted into chat or build logs.
-- Never commit `DATABASE_URL` to GitHub.
+You can keep Wasmer as a UI preview. **Real accounts live on Railway.**

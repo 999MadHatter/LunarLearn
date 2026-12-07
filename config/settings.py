@@ -1,7 +1,8 @@
 """
 Django settings for Subject (LunarLearn).
 SQLite by default. Postgres when USE_POSTGRES=true, DATABASE_URL is set, AND psycopg is installed.
-Wasmer (WASM) often has no psycopg wheels → automatic SQLite fallback so builds still succeed.
+Wasmer (WASM): usually no psycopg → SQLite fallback.
+Railway/Linux: install psycopg via requirements.txt → real Postgres + lasting logins.
 """
 from pathlib import Path
 import os
@@ -17,7 +18,7 @@ DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv(
     'DJANGO_ALLOWED_HOSTS',
-    'localhost,127.0.0.1,.wasmer.app,.wasmer.dev,lunarlearn.wasmer.app,*'
+    'localhost,127.0.0.1,.wasmer.app,.wasmer.dev,.up.railway.app,lunarlearn.wasmer.app,*'
 ).split(',') if h.strip()]
 if '*' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('*')
@@ -74,6 +75,9 @@ def _sqlite():
 
 
 def _postgres_from_url(url: str):
+    # Railway sometimes gives postgres:// — normalize
+    if url.startswith('postgres://'):
+        url = 'postgresql://' + url[len('postgres://'):]
     parsed = urlparse(url)
     if parsed.scheme not in ('postgres', 'postgresql'):
         raise ValueError('DATABASE_URL must start with postgresql://')
@@ -121,7 +125,6 @@ if USE_POSTGRES and DATABASE_URL and _has_psycopg():
         print(f'[subject] DATABASE_URL invalid, SQLite fallback: {e}')
         DATABASES = _sqlite()
 elif USE_POSTGRES and DATABASE_URL and not _has_psycopg():
-    # Wasmer/WASM builds: no psycopg wheel → stay on SQLite so collectstatic/migrate work
     print('[subject] USE_POSTGRES set but psycopg not installed; using SQLite (common on Wasmer)')
     DATABASES = _sqlite()
 else:
@@ -167,6 +170,6 @@ if not DEBUG:
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv(
         'CSRF_TRUSTED_ORIGINS',
-        'https://lunarlearn.wasmer.app,https://*.wasmer.app'
+        'https://lunarlearn.wasmer.app,https://*.wasmer.app,https://*.up.railway.app'
     ).split(',') if o.strip()
 ]
