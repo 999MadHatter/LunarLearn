@@ -23,16 +23,32 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='assignment',
             name='rubric',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='assignments', to='school.rubric'),
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='assignments',
+                to='school.rubric',
+            ),
         ),
         migrations.AddField(
             model_name='assignment',
-            name='allow_auto_draft', models.BooleanField(default=False, help_text='Allow draft auto-score suggestions for teachers to review'),
+            name='allow_auto_draft',
+            field=models.BooleanField(
+                default=False,
+                help_text='Allow draft auto-score suggestions for teachers to review',
+            ),
         ),
         migrations.AddField(
             model_name='submission',
             name='draft_grade',
-            field=models.DecimalField(blank=True, decimal_places=2, max_digits=6, null=True, help_text='Suggested score; not official until teacher confirms'),
+            field=models.DecimalField(
+                blank=True,
+                decimal_places=2,
+                max_digits=6,
+                null=True,
+                help_text='Suggested score; not official until teacher confirms',
+            ),
         ),
         migrations.AddField(
             model_name='submission',
@@ -42,6 +58,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='submission',
             name='draft_source',
-            field=models.CharField(blank=True, default='', max_length=40, help_text='e.g. rule_based, teacher, future_ai'),
+            field=models.CharField(
+                blank=True,
+                default='',
+                max_length=40,
+                help_text='e.g. rule_based, teacher, future_ai',
+            ),
         ),
     ]
