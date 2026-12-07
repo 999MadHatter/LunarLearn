@@ -66,8 +66,20 @@ class Course(models.Model):
 class Section(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='sections')
     semester = models.ForeignKey(Semester, on_delete=models.CASCADE, related_name='sections')
-    teacher = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='teaching_sections', limit_choices_to={'profile__role': 'teacher'})
+    teacher = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='teaching_sections',
+        limit_choices_to={'profile__role': 'teacher'},
+    )
+    co_teachers = models.ManyToManyField(
+        User, blank=True, related_name='co_teaching_sections',
+        help_text='Extra teachers who can help this class',
+    )
     name = models.CharField(max_length=100, help_text='e.g. Period 3 or Section A')
+    display_name = models.CharField(
+        max_length=200, blank=True, default='',
+        help_text='Friendly name students see, e.g. Algebra I — Period 2',
+    )
     max_students = models.PositiveIntegerField(default=30)
     meet_url = models.URLField(blank=True, help_text='Google Meet link for live classes')
 
@@ -76,12 +88,16 @@ class Section(models.Model):
         ordering = ['course__code', 'name']
 
     def __str__(self):
+        label = self.display_name or self.name
         teacher_name = self.teacher.get_full_name() if self.teacher else 'Unassigned'
-        return f"{self.course.code} – {self.name} ({self.semester.name}) – {teacher_name}"
+        return f"{self.course.code} – {label} ({self.semester.name}) – {teacher_name}"
 
     @property
     def enrolled_count(self):
         return self.enrollments.filter(is_active=True).count()
+
+    def student_label(self):
+        return self.display_name or self.course.title
 
 
 class Enrollment(models.Model):
