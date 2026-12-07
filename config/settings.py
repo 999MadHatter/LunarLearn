@@ -1,9 +1,11 @@
 """
-Django settings for Subject (Anderson Preparatory Academy).
-Wasmer uses SQLite in /tmp. Migrate middleware MUST run before sessions.
+Django settings for Subject (LunarLearn).
+SQLite by default (Wasmer-friendly). Postgres when USE_POSTGRES=true and DATABASE_URL is set
+(Supabase, Databricks Lakebase, Railway, etc.).
 """
 from pathlib import Path
 import os
+from urllib.parse import urlparse, unquote
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -30,8 +32,6 @@ INSTALLED_APPS = [
     'school.apps.SchoolConfig',
 ]
 
-# EnsureMigratedMiddleware MUST be before SessionMiddleware.
-# On Wasmer, /tmp SQLite is often empty after redeploy; sessions need django_session.
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -63,31 +63,56 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-USE_POSTGRES = os.getenv('USE_POSTGRES', '').lower() in ('1', 'true', 'yes')
-DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
-if USE_POSTGRES and DATABASE_URL:
-    try:
-        import dj_database_url
-        DATABASES = {
-            'default': dj_database_url.parse(
-                DATABASE_URL, conn_max_age=600, ssl_require=True
-            )
-        }
-    except Exception:
-        DATABASES = {
-            'default': {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3'),
-            }
-        }
-else:
-    DATABASES = {
+def _sqlite():
+    return {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': os.getenv('DATABASE_PATH', '/tmp/subject.sqlite3'),
         }
     }
+
+
+def _postgres_from_url(url: str):
+    """Parse postgres:// or postgresql:// URLs (Databricks, Supabase, etc.)."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ('postgres', 'postgresql'):
+        raise ValueError('DATABASE_URL must start with postgresql://')
+    # path is /dbname
+    name = (parsed.path or '/').lstrip('/') or 'postgres'
+    opts = {}
+    if parsed.query:
+        from urllib.parse import parse_qs
+        q = parse_qs(parsed.query)
+        # sslmode=require common on Databricks / managed Postgres
+        if 'sslmode' in q:
+            opts['sslmode'] = q['sslmode'][0]
+    return {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(name),
+            'USER': unquote(parsed.username or ''),
+            'PASSWORD': unquote(parsed.password or ''),
+            'HOST': parsed.hostname or '',
+            'PORT': str(parsed.port or 5432),
+            'OPTIONS': opts,
+            'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
+        }
+    }
+
+
+USE_POSTGRES = os.getenv('USE_POSTGRES', '').lower() in ('1', 'true', 'yes')
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+
+if USE_POSTGRES and DATABASE_URL:
+    try:
+        # Prefer psycopg if present; Django 4.2+ uses psycopg (v3) or psycopg2
+        DATABASES = _postgres_from_url(DATABASE_URL)
+    except Exception as e:
+        print(f'[subject] DATABASE_URL parse failed, falling back to SQLite: {e}')
+        DATABASES = _sqlite()
+else:
+    DATABASES = _sqlite()
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
