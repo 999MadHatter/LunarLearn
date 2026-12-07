@@ -131,11 +131,26 @@ class ElectiveSwapRequest(models.Model):
             raise ValidationError('Cannot swap a section with itself.')
 
 
+class Unit(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='units')
+    title = models.CharField(max_length=200)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['course', 'order', 'title']
+
+    def __str__(self):
+        return f"{self.course.code}: {self.title}"
+
+
 class Lesson(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons')
+    unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True, blank=True, related_name='lessons')
     title = models.CharField(max_length=200)
     content = models.TextField(blank=True, help_text='Lesson text / notes')
     video_url = models.URLField(blank=True, help_text='YouTube or other video URL for virtual learning')
+    video_search_query = models.CharField(max_length=300, blank=True, help_text='Query used for auto video lookup')
+    estimated_minutes = models.PositiveIntegerField(default=25)
     order = models.PositiveIntegerField(default=0)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -147,8 +162,50 @@ class Lesson(models.Model):
         return f"{self.course.code}: {self.title}"
 
 
+class PreQuiz(models.Model):
+    lesson = models.OneToOneField(Lesson, on_delete=models.CASCADE, related_name='prequiz')
+    title = models.CharField(max_length=200, default='Pre-quiz')
+
+    def __str__(self):
+        return f"Pre-quiz: {self.lesson.title}"
+
+
+class PreQuizQuestion(models.Model):
+    prequiz = models.ForeignKey(PreQuiz, on_delete=models.CASCADE, related_name='questions')
+    prompt = models.TextField()
+    choice_a = models.CharField(max_length=300)
+    choice_b = models.CharField(max_length=300)
+    choice_c = models.CharField(max_length=300, blank=True)
+    choice_d = models.CharField(max_length=300, blank=True)
+    correct = models.CharField(max_length=1, default='A', help_text='A, B, C, or D')
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+
+class PreQuizAttempt(models.Model):
+    prequiz = models.ForeignKey(PreQuiz, on_delete=models.CASCADE, related_name='attempts')
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='prequiz_attempts')
+    score = models.PositiveIntegerField(default=0)
+    max_score = models.PositiveIntegerField(default=0)
+    answers_json = models.TextField(blank=True, default='{}')
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+
+class LessonProgress(models.Model):
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='lesson_progress')
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='progress_rows')
+    read_done = models.BooleanField(default=False)
+    video_done = models.BooleanField(default=False)
+    prequiz_done = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = [('student', 'lesson')]
+
+
 class Rubric(models.Model):
-    """Scoring guide for assignments. Used by teachers and future auto-grader drafts."""
     title = models.CharField(max_length=200)
     instructions = models.TextField(blank=True, help_text='What the grader should look for')
     max_points = models.PositiveIntegerField(default=100)
