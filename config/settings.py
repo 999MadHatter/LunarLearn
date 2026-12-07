@@ -1,11 +1,11 @@
 """
 Django settings for Subject (LunarLearn).
-SQLite by default (Wasmer-friendly). Postgres when USE_POSTGRES=true and DATABASE_URL is set
-(Supabase, Databricks Lakebase, Railway, etc.).
+SQLite by default. Postgres when USE_POSTGRES=true, DATABASE_URL is set, AND psycopg is installed.
+Wasmer (WASM) often has no psycopg wheels → automatic SQLite fallback so builds still succeed.
 """
 from pathlib import Path
 import os
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -74,17 +74,13 @@ def _sqlite():
 
 
 def _postgres_from_url(url: str):
-    """Parse postgres:// or postgresql:// URLs (Databricks, Supabase, etc.)."""
     parsed = urlparse(url)
     if parsed.scheme not in ('postgres', 'postgresql'):
         raise ValueError('DATABASE_URL must start with postgresql://')
-    # path is /dbname
     name = (parsed.path or '/').lstrip('/') or 'postgres'
     opts = {}
     if parsed.query:
-        from urllib.parse import parse_qs
         q = parse_qs(parsed.query)
-        # sslmode=require common on Databricks / managed Postgres
         if 'sslmode' in q:
             opts['sslmode'] = q['sslmode'][0]
     return {
@@ -101,16 +97,33 @@ def _postgres_from_url(url: str):
     }
 
 
+def _has_psycopg():
+    try:
+        import psycopg  # noqa: F401
+        return True
+    except Exception:
+        pass
+    try:
+        import psycopg2  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
 USE_POSTGRES = os.getenv('USE_POSTGRES', '').lower() in ('1', 'true', 'yes')
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
-if USE_POSTGRES and DATABASE_URL:
+if USE_POSTGRES and DATABASE_URL and _has_psycopg():
     try:
-        # Prefer psycopg if present; Django 4.2+ uses psycopg (v3) or psycopg2
         DATABASES = _postgres_from_url(DATABASE_URL)
+        print('[subject] Using PostgreSQL')
     except Exception as e:
-        print(f'[subject] DATABASE_URL parse failed, falling back to SQLite: {e}')
+        print(f'[subject] DATABASE_URL invalid, SQLite fallback: {e}')
         DATABASES = _sqlite()
+elif USE_POSTGRES and DATABASE_URL and not _has_psycopg():
+    # Wasmer/WASM builds: no psycopg wheel → stay on SQLite so collectstatic/migrate work
+    print('[subject] USE_POSTGRES set but psycopg not installed; using SQLite (common on Wasmer)')
+    DATABASES = _sqlite()
 else:
     DATABASES = _sqlite()
 
