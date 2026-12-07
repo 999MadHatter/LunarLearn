@@ -10,9 +10,10 @@ from .views_login import login_view, logout_view
 from . import views_teacher
 from . import views_games
 from . import views_gradebook
+from .views_home import home
 
 urlpatterns = [
-    path('', views.home, name='home'),
+    path('', home, name='home'),
     path('health/', views.health, name='health'),
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
