@@ -12,6 +12,7 @@ from . import views_games
 from . import views_gradebook
 from .views_home import home
 from .views_courses import course_library
+from .views_seed_catalog import seed_catalog_view
 
 urlpatterns = [
     path('', home, name='home'),
@@ -23,7 +24,7 @@ urlpatterns = [
     path('courses/', course_library, name='courses'),
     path('catalog/', course_library, name='catalog'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
-    path('setup/seed-catalog/', views.seed_catalog_view, name='seed_catalog'),
+    path('setup/seed-catalog/', seed_catalog_view, name='seed_catalog'),
     path('setup/make-me-teacher/', setup_views.make_me_teacher, name='make_me_teacher'),
     path('setup/make-me-admin/', setup_views.make_me_admin, name='make_me_admin'),
     path('setup/bootstrap/', setup_views.bootstrap_admin, name='bootstrap_admin'),
