@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.contrib import messages
-from django.utils import timezone
 from datetime import date, timedelta
 from .models import (
     Profile, Section, Enrollment, ElectiveSwapRequest, Submission,
@@ -26,6 +26,11 @@ def teacher_dashboard(request):
     sections = list(
         Section.objects.filter(teacher=request.user).select_related("course", "semester")
     )
+    # Include co-taught
+    for s in Section.objects.filter(co_teachers=request.user).select_related("course", "semester"):
+        if s not in sections and all(x.id != s.id for x in sections):
+            sections.append(s)
+
     section_ids = [s.id for s in sections]
 
     pending_swaps = ElectiveSwapRequest.objects.filter(
@@ -52,7 +57,8 @@ def teacher_dashboard(request):
                 "classes": [],
                 "graded": 0,
             }
-        by_user[u.id]["classes"].append(e.section.course.code)
+        label = e.section.display_name or e.section.course.code
+        by_user[u.id]["classes"].append(label)
 
     for uid, row in by_user.items():
         row["graded"] = Submission.objects.filter(
@@ -79,27 +85,39 @@ def teacher_create_class(request):
     if not profile:
         return redirect("dashboard")
 
+    catalog = Course.objects.all().order_by("code")[:200]
+    other_teachers = User.objects.filter(profile__role__in=("teacher", "admin")).exclude(
+        id=request.user.id
+    ).order_by("username")[:100]
+
     if request.method == "POST":
+        catalog_id = request.POST.get("catalog_course")
         code = (request.POST.get("code") or "").strip().upper()
         title = (request.POST.get("title") or "").strip()
+        display_name = (request.POST.get("display_name") or "").strip()
         section_name = (request.POST.get("section_name") or "Section A").strip()
         description = (request.POST.get("description") or "").strip()
         meet_url = (request.POST.get("meet_url") or "").strip()
         is_elective = request.POST.get("is_elective") == "on"
+        co_ids = request.POST.getlist("co_teachers")
 
-        if not code or not title:
-            messages.error(request, "Code and title are required.")
-            return render(request, "school/teacher_create_class.html", {"role": profile.role, "nav": "classroom"})
+        course = None
+        if catalog_id:
+            course = Course.objects.filter(id=catalog_id).first()
+        if not course:
+            if not code or not title:
+                messages.error(request, "Pick a catalog course or enter code + title.")
+                return render(request, "school/teacher_create_class.html", {
+                    "role": profile.role, "nav": "classroom",
+                    "catalog": catalog, "other_teachers": other_teachers,
+                })
+            course, _ = Course.objects.get_or_create(
+                code=code,
+                defaults={"title": title, "description": description, "is_elective": is_elective},
+            )
 
-        course, created = Course.objects.get_or_create(
-            code=code,
-            defaults={"title": title, "description": description, "is_elective": is_elective},
-        )
-        if not created:
-            course.title = title
-            course.description = description or course.description
-            course.is_elective = is_elective
-            course.save()
+        if not display_name:
+            display_name = course.title
 
         sem = Semester.objects.filter(is_current=True).first()
         if not sem:
@@ -111,24 +129,34 @@ def teacher_create_class(request):
                 is_current=True,
             )
 
-        section, _ = Section.objects.get_or_create(
+        section, created = Section.objects.get_or_create(
             course=course,
             semester=sem,
             name=section_name,
-            defaults={"teacher": request.user, "meet_url": meet_url},
+            defaults={
+                "teacher": request.user,
+                "meet_url": meet_url,
+                "display_name": display_name,
+            },
         )
-        if section.teacher_id != request.user.id:
-            section.teacher = request.user
+        section.teacher = request.user
+        section.display_name = display_name
         if meet_url:
             section.meet_url = meet_url
         section.save()
+        if co_ids:
+            section.co_teachers.set(
+                User.objects.filter(id__in=co_ids, profile__role__in=("teacher", "admin"))
+            )
 
-        messages.success(request, f"Class ready: {course.code} · {section_name}")
+        messages.success(request, f"Class ready: {display_name} ({course.code})")
         return redirect("section_roster", section_id=section.id)
 
     return render(request, "school/teacher_create_class.html", {
         "role": profile.role,
         "nav": "classroom",
+        "catalog": catalog,
+        "other_teachers": other_teachers,
     })
 
 

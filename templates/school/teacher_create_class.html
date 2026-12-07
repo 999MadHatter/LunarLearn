@@ -3,35 +3,58 @@
 {% block content %}
 <div class="topbar">
   <div class="greeting">
-    <h1>Create a class</h1>
-    <p>For virtual APA. You can add Meet links, lessons, and videos after.</p>
+    <h1>New class</h1>
+    <p>Pick a catalog course, give it a friendly name, and optionally add co-teachers for extra help.</p>
   </div>
 </div>
-<div class="card-dark" style="max-width:560px;">
-  <form method="post">{% csrf_token %}
+
+<div class="card-dark" style="max-width:640px;">
+  <form method="post">
+    {% csrf_token %}
     <div class="mb-3">
-      <label class="small" style="color:var(--muted);">Course code</label>
-      <input name="code" class="form-control" placeholder="e.g. ENV101" required>
+      <label class="form-label">Catalog course</label>
+      <select name="catalog_course" class="form-select">
+        <option value="">— or enter a custom code below —</option>
+        {% for c in catalog %}
+        <option value="{{ c.id }}">{{ c.code }} · {{ c.title }}</option>
+        {% endfor %}
+      </select>
     </div>
     <div class="mb-3">
-      <label class="small" style="color:var(--muted);">Course title</label>
-      <input name="title" class="form-control" placeholder="e.g. Environmental Science A" required>
+      <label class="form-label">Class display name (what students see)</label>
+      <input name="display_name" class="form-control" placeholder="e.g. Algebra I — Period 2" required>
     </div>
     <div class="mb-3">
-      <label class="small" style="color:var(--muted);">Section name</label>
-      <input name="section_name" class="form-control" value="Section A" required>
+      <label class="form-label">Section label</label>
+      <input name="section_name" class="form-control" value="Section A" placeholder="Section A">
+    </div>
+    <div class="row g-2">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Custom code (optional)</label>
+        <input name="code" class="form-control" placeholder="ALG1A">
+      </div>
+      <div class="col-md-8 mb-3">
+        <label class="form-label">Custom title (optional)</label>
+        <input name="title" class="form-control" placeholder="Algebra I A">
+      </div>
     </div>
     <div class="mb-3">
-      <label class="small" style="color:var(--muted);">Description (optional)</label>
-      <textarea name="description" class="form-control" rows="2"></textarea>
-    </div>
-    <div class="mb-3">
-      <label class="small" style="color:var(--muted);">Google Meet URL (optional)</label>
+      <label class="form-label">Google Meet link</label>
       <input name="meet_url" class="form-control" placeholder="https://meet.google.com/…">
     </div>
-    <label class="small mb-3 d-block" style="color:var(--muted);"><input type="checkbox" name="is_elective"> Elective (students can request swaps)</label>
+    <div class="mb-3">
+      <label class="form-label">Co-teachers (extra help)</label>
+      <select name="co_teachers" class="form-select" multiple size="4">
+        {% for t in other_teachers %}
+        <option value="{{ t.id }}">{{ t.get_full_name|default:t.username }} (@{{ t.username }})</option>
+        {% empty %}
+        <option disabled>No other teacher accounts yet</option>
+        {% endfor %}
+      </select>
+      <div class="small mt-1" style="color:var(--muted);">Hold Ctrl/Cmd to select multiple. Primary teacher is you.</div>
+    </div>
+    <label class="small mb-3 d-block" style="color:var(--muted);"><input type="checkbox" name="is_elective"> Mark as elective</label>
     <button type="submit" class="btn-accent">Create class</button>
-    <a href="{% url 'dashboard' %}" class="btn-ghost-dark">Cancel</a>
   </form>
 </div>
 {% endblock %}
