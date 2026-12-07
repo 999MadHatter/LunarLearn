@@ -33,27 +33,18 @@
     </div>
 
     <div class="card-dark mb-3">
-      <h2 class="h6 mb-3">Lessons &amp; videos</h2>
+      <h2 class="h6 mb-3">Lessons (semester path)</h2>
+      <p class="small mb-3" style="color:var(--muted);">Each lesson: Read → Video → Pre-quiz → Assignment.</p>
       {% for lesson in lessons %}
-      <div class="mb-4 pb-3" style="border-bottom:1px solid var(--border);">
-        <div class="fw-semibold mb-1">{{ lesson.title }}</div>
-        {% if lesson.video_url %}
-          {% with embed=lesson.video_url|youtube_embed %}
-          {% if "youtube.com/embed" in embed %}
-          <div class="ratio ratio-16x9 mb-2" style="border-radius:12px;overflow:hidden;background:#000;">
-            <iframe src="{{ embed }}" title="{{ lesson.title }}" allowfullscreen loading="lazy" style="border:0;"></iframe>
-          </div>
-          {% else %}
-          <p class="small mb-2"><a href="{{ lesson.video_url }}" target="_blank" rel="noopener" style="color:var(--accent-2);">Open video</a></p>
-          {% endif %}
-          {% endwith %}
-        {% endif %}
-        {% if lesson.content %}
-        <div class="small" style="color:var(--muted);white-space:pre-wrap;">{{ lesson.content }}</div>
-        {% endif %}
-      </div>
+      <a href="{% url 'lesson_player' lesson.id %}" class="d-flex justify-content-between align-items-center text-decoration-none mb-3 pb-2" style="color:inherit;border-bottom:1px solid var(--border);">
+        <div>
+          <div class="fw-semibold">{{ lesson.title }}</div>
+          <div class="small" style="color:var(--muted);">~{{ lesson.estimated_minutes|default:25 }} min{% if lesson.video_url %} · video{% endif %}</div>
+        </div>
+        <span class="btn-accent btn-sm">Open path</span>
+      </a>
       {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">No lessons published yet.</p>
+      <p class="small mb-0" style="color:var(--muted);">No lessons published yet. Teachers add lessons for the semester.</p>
       {% endfor %}
     </div>
 
@@ -75,7 +66,7 @@
   <div class="col-lg-4">
     <div class="card-dark">
       <h2 class="h6 mb-2">About</h2>
-      <p class="small" style="color:var(--muted);">{{ section.course.description|default:"Course materials and live sessions live here." }}</p>
+      <p class="small" style="color:var(--muted);">{{ section.course.description|default:"When your teacher enrolls you, this class appears on your home page. Work the lesson path in order." }}</p>
     </div>
   </div>
 </div>

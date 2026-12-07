@@ -13,6 +13,7 @@ from . import views_gradebook
 from .views_home import home
 from .views_courses import course_library
 from .views_seed_catalog import seed_catalog_view
+from . import views_lesson
 
 urlpatterns = [
     path('', home, name='home'),
@@ -35,6 +36,9 @@ urlpatterns = [
     path('chatroom/', views_chat.chatroom, name='chatroom'),
     path('scores/', views_extra.my_scores, name='my_scores'),
     path('settings/', views_extra.settings_view, name='settings'),
+
+    path('lesson/<int:lesson_id>/', views_lesson.lesson_player, name='lesson_player'),
+    path('teacher/lesson/<int:lesson_id>/auto-video/', views_lesson.teacher_auto_video, name='teacher_auto_video'),
 
     path('teacher/students/new/', views_extra.teacher_create_student, name='teacher_create_student'),
     path('teacher/claim/', views_extra.claim_sections, name='claim_sections'),
