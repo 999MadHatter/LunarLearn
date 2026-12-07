@@ -1,48 +1,39 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
-from .models import (
-    Profile, Semester, Enrollment, Assignment, Announcement,
-    ElectiveSwapRequest, Message,
-)
-from .views_progress import annotate_enrollments
+from .models import Profile, Enrollment, Lesson, LessonProgress
+from .resume import next_lesson_for_student
 
 
 @login_required
 def student_dashboard(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
-    if profile.role != "student":
-        return redirect("dashboard")
-    current_sem = Semester.objects.filter(is_current=True).first()
-    enrollments = Enrollment.objects.filter(
-        student=request.user, is_active=True
-    ).select_related("section__course", "section__teacher", "section__semester")
-    if current_sem:
-        enrollments = enrollments.filter(section__semester=current_sem)
-    enrollments = annotate_enrollments(enrollments)
+    enrollments = (
+        Enrollment.objects.filter(student=request.user, is_active=True)
+        .select_related('section', 'section__course', 'section__teacher')
+        .order_by('section__course__code')
+    )
+    course_cards = []
+    for e in enrollments:
+        s = e.section
+        lessons = list(Lesson.objects.filter(course=s.course, is_published=True))
+        total = len(lessons) or 1
+        done = 0
+        for lesson in lessons:
+            p = LessonProgress.objects.filter(student=request.user, lesson=lesson).first()
+            if p and p.read_done and p.video_done and p.prequiz_done:
+                done += 1
+        pct = int(round(100 * done / total)) if lessons else 0
+        course_cards.append({
+            'section': s,
+            'code': s.course.code,
+            'title': s.display_name or s.course.title,
+            'teacher': (s.teacher.get_full_name() or s.teacher.username) if s.teacher else 'TBA',
+            'pct': pct,
+            'next_lesson': next_lesson_for_student(request.user, s.course),
+        })
 
-    section_ids = [e.section_id for e in enrollments]
-    assignments = Assignment.objects.filter(
-        section_id__in=section_ids, is_published=True
-    ).select_related("section__course").order_by("due_date")[:10]
-
-    announcements = Announcement.objects.filter(
-        Q(section_id__in=section_ids) | Q(section__isnull=True)
-    ).order_by("-is_pinned", "-created_at")[:8]
-
-    pending_swaps = ElectiveSwapRequest.objects.filter(
-        student=request.user, status="pending"
-    ).select_related("from_section__course", "to_section__course")
-
-    unread = Message.objects.filter(recipient=request.user, is_read=False).count()
-
-    return render(request, "school/student_dashboard.html", {
-        "enrollments": enrollments,
-        "assignments": assignments,
-        "announcements": announcements,
-        "pending_swaps": pending_swaps,
-        "current_sem": current_sem,
-        "unread_count": unread,
-        "role": "student",
-        "nav": "home",
+    return render(request, 'school/student_dashboard.html', {
+        'course_cards': course_cards,
+        'nav': 'home',
+        'role': profile.role,
     })

@@ -3,104 +3,61 @@
 {% block content %}
 <div class="topbar">
   <div class="greeting">
-    <h1>Welcome back, <em>{{ user.first_name|default:user.username }}</em></h1>
-    <p>Learning is the point. Enjoy it.</p>
-  </div>
-  <div class="user-chip">
-    <div class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
-    <span class="small">{{ user.get_full_name|default:user.username }}</span>
+    <h1>Hey{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+    <p>Pick up where you left off. Your classes and progress are below.</p>
   </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-8">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h6 mb-0" style="color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">My courses</h2>
-      <a href="{% url 'classroom' %}" class="small" style="color:var(--accent-2);text-decoration:none;">Open classroom →</a>
-    </div>
-    <div class="row g-3">
-      {% for e in enrollments %}
-      <div class="col-md-6">
-        <a class="course-card" href="{% url 'student_section_detail' e.section.id %}">
-          <div class="thumb"><i class="bi bi-play-circle"></i></div>
-          <div class="body">
-            <div class="fw-semibold mb-1">{{ e.section.course.title }}</div>
-            <div class="small" style="color:var(--muted);">{{ e.section.course.code }} · {{ e.section.name }}</div>
-            <div class="d-flex justify-content-between align-items-center mt-3 small">
-              <span style="color:var(--muted);">{{ e.progress_pct|default:0 }}% complete</span>
-              <span style="color:var(--green);">In progress</span>
-            </div>
-            <div class="progress-slim mt-2"><span style="width: {{ e.progress_pct|default:10 }}%;"></span></div>
-          </div>
-        </a>
+{% if course_cards %}
+<div class="row g-3 mb-4">
+  {% for card in course_cards %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card-dark h-100 d-flex flex-column">
+      <div class="small" style="color:var(--accent-2);font-weight:700;">{{ card.code }}</div>
+      <div class="fw-semibold mt-1" style="font-size:1.05rem;">{{ card.title }}</div>
+      <div class="small mt-1" style="color:var(--muted);">{{ card.teacher }}</div>
+      <div class="mt-3 mb-1 d-flex justify-content-between small">
+        <span style="color:var(--muted);">Progress</span>
+        <span>{{ card.pct }}%</span>
       </div>
-      {% empty %}
-      <div class="col-12">
-        <div class="card-dark">
-          <p class="mb-2" style="color:var(--muted);">No enrollments yet.</p>
-          <p class="small mb-3" style="color:var(--muted);">Ask your teacher to enroll you, or load demo data while testing.</p>
-          <a href="{% url 'seed_demo' %}" class="btn-accent btn-sm">Load demo courses</a>
-        </div>
+      <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+        <div style="height:100%;width:{{ card.pct }}%;background:linear-gradient(90deg,#7c5cfc,#a78bfa);"></div>
       </div>
-      {% endfor %}
-    </div>
-
-    <div class="card-dark mt-4">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h6 mb-0">Upcoming assignments</h2>
+      <div class="mt-auto pt-3 d-flex gap-2 flex-wrap">
+        {% if card.next_lesson %}
+        <a href="{% url 'lesson_player' card.next_lesson.id %}" class="btn-accent btn-sm">Continue</a>
+        {% endif %}
+        <a href="{% url 'course_map' card.section.id %}" class="btn-ghost-dark btn-sm">Course map</a>
       </div>
-      {% for a in assignments %}
-      <div class="todo-item">
-        <div>
-          <div class="fw-semibold small">{{ a.title }}</div>
-          <div class="small" style="color:var(--muted);">{{ a.section.course.code }}</div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="small" style="color:var(--muted);">{{ a.due_date|date:"M j" }}</span>
-          <a href="{% url 'submit_assignment' a.id %}" class="btn-accent btn-sm">Open</a>
-        </div>
-      </div>
-      {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">Nothing due right now. You’re clear.</p>
-      {% endfor %}
     </div>
   </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card-dark mb-4">
+  <p class="mb-0" style="color:var(--muted);">No classes yet. When your teacher enrolls you, they appear here with a Continue button.</p>
+</div>
+{% endif %}
 
-  <div class="col-lg-4">
-    <div class="streak-box mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="fw-semibold"><i class="bi bi-fire" style="color:var(--orange);"></i> Weekly streak</span>
-        <span class="badge" style="background:var(--accent);">Keep going!</span>
-      </div>
-      <div class="d-flex justify-content-between text-center small" style="color:var(--muted);">
-        <div><div>M</div><div style="color:var(--orange);">🔥</div></div>
-        <div><div>T</div><div style="color:var(--orange);">🔥</div></div>
-        <div><div>W</div><div style="color:var(--orange);">🔥</div></div>
-        <div><div>T</div><div style="color:var(--orange);">🔥</div></div>
-        <div><div>F</div><div style="color:var(--orange);">🔥</div></div>
-      </div>
-    </div>
-
-    <div class="card-dark mb-3">
-      <h2 class="h6 mb-3">Quick tools</h2>
-      <div class="d-grid gap-2">
-        <a href="{% url 'tools' %}" class="btn-ghost-dark text-start"><i class="bi bi-calculator me-2"></i> Calculator &amp; timer</a>
-        <a href="{% url 'chatroom' %}" class="btn-ghost-dark text-start"><i class="bi bi-chat-dots me-2"></i> Chatroom</a>
-        <a href="{% url 'inbox' %}" class="btn-ghost-dark text-start"><i class="bi bi-envelope me-2"></i> Messages{% if unread_count %} <span class="badge bg-danger">{{ unread_count }}</span>{% endif %}</a>
-        <a href="{% url 'request_swap' %}" class="btn-ghost-dark text-start"><i class="bi bi-arrow-left-right me-2"></i> Elective swap</a>
-      </div>
-    </div>
-
+<div class="row g-3">
+  <div class="col-md-6">
     <div class="card-dark">
-      <h2 class="h6 mb-3">Announcements</h2>
-      {% for a in announcements %}
-      <div class="mb-3 pb-2" style="border-bottom:1px solid var(--border);">
-        <div class="fw-semibold small">{{ a.title }}</div>
-        <div class="small" style="color:var(--muted);">{{ a.body|truncatewords:18 }}</div>
+      <h2 class="h6 mb-2">Quick links</h2>
+      <div class="d-grid gap-2">
+        <a href="{% url 'classroom' %}" class="btn-ghost-dark text-start">Classroom</a>
+        <a href="{% url 'courses' %}" class="btn-ghost-dark text-start">Course library</a>
+        <a href="{% url 'tools' %}" class="btn-ghost-dark text-start">Tools</a>
+        <a href="{% url 'my_scores' %}" class="btn-ghost-dark text-start">My scores</a>
       </div>
-      {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">No announcements yet.</p>
-      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card-dark">
+      <h2 class="h6 mb-2">How learning works</h2>
+      <p class="small mb-0" style="color:var(--muted);">
+        Each lesson is a short path: <strong>Read</strong> → <strong>Video</strong> → <strong>Pre-quiz</strong> → <strong>Assignment</strong>.
+        Use <em>Continue</em> to jump to the next incomplete activity (like Subject and Edgenuity).
+      </p>
     </div>
   </div>
 </div>
