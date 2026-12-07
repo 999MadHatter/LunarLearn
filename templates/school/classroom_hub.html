@@ -4,7 +4,7 @@
 <div class="topbar">
   <div class="greeting">
     <h1>Classroom</h1>
-    <p>All your classes in one place. Open a class to continue where you left off.</p>
+    <p>All your classes. Continue jumps to your next activity.</p>
   </div>
   {% if role == 'teacher' or role == 'admin' %}
   <a href="{% url 'teacher_create_class' %}" class="btn-accent">+ New class</a>
@@ -18,14 +18,15 @@
       <div class="small" style="color:var(--accent-2);font-weight:700;">{{ row.code }}</div>
       <div class="fw-semibold mt-1" style="font-size:1.1rem;">{{ row.title }}</div>
       <div class="small mt-1" style="color:var(--muted);">{{ row.teacher }} · {{ row.progress_label }}</div>
-      <div class="mt-auto pt-3">
+      <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
         {% if row.is_teacher %}
-        <a href="{% url 'section_roster' row.section.id %}" class="btn-accent btn-sm">Open class hub</a>
+        <a href="{% url 'section_roster' row.section.id %}" class="btn-accent btn-sm">Class hub</a>
+        <a href="{% url 'course_map' row.section.id %}" class="btn-ghost-dark btn-sm">Course map</a>
         {% elif row.resume_lesson %}
-        <a href="{% url 'lesson_player' row.resume_lesson.id %}" class="btn-accent btn-sm">Continue learning</a>
-        <a href="{% url 'student_section_detail' row.section.id %}" class="btn-ghost-dark btn-sm ms-1">Class home</a>
+        <a href="{% url 'lesson_player' row.resume_lesson.id %}" class="btn-accent btn-sm">Continue</a>
+        <a href="{% url 'course_map' row.section.id %}" class="btn-ghost-dark btn-sm">Course map</a>
         {% else %}
-        <a href="{% url 'student_section_detail' row.section.id %}" class="btn-accent btn-sm">Open</a>
+        <a href="{% url 'course_map' row.section.id %}" class="btn-accent btn-sm">Open map</a>
         {% endif %}
       </div>
     </div>
@@ -37,7 +38,7 @@
         {% if role == 'student' %}
         No classes yet. When a teacher enrolls you, they show up here.
         {% else %}
-        You are not teaching any classes yet. Create one or claim an open section.
+        No classes yet. Create one to get started.
         {% endif %}
       </p>
     </div>

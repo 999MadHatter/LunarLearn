@@ -15,6 +15,7 @@ from .views_courses import course_library
 from .views_seed_catalog import seed_catalog_view
 from .views_seed_curriculum import seed_curriculum_view
 from . import views_lesson
+from . import views_course_map
 
 urlpatterns = [
     path('', home, name='home'),
@@ -40,6 +41,7 @@ urlpatterns = [
     path('scores/', views_extra.my_scores, name='my_scores'),
     path('settings/', views_extra.settings_view, name='settings'),
 
+    path('section/<int:section_id>/map/', views_course_map.course_map, name='course_map'),
     path('lesson/<int:lesson_id>/', views_lesson.lesson_player, name='lesson_player'),
     path('teacher/lesson/<int:lesson_id>/auto-video/', views_lesson.teacher_auto_video, name='teacher_auto_video'),
 
