@@ -4,11 +4,12 @@
 <div class="topbar">
   <div class="greeting">
     <h1>Teacher home</h1>
-    <p>Classes, students, grades, and classroom tools for virtual APA.</p>
+    <p>Premade courses ship with semester lesson paths. You run the section: enroll students, Meet, grade.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'teacher_create_class' %}" class="btn-accent">+ New class</a>
     <a href="{% url 'teacher_create_student' %}" class="btn-ghost-dark">+ Student</a>
+    <a href="{% url 'seed_curriculum' %}" class="btn-ghost-dark">Install curricula</a>
     <a href="{% url 'teacher_settings' %}" class="btn-ghost-dark">Settings</a>
   </div>
 </div>
@@ -56,8 +57,8 @@
         <i class="bi bi-chevron-right" style="color:var(--muted);"></i>
       </a>
       {% empty %}
-      <p class="small mb-2" style="color:var(--muted);">No classes yet.</p>
-      <a href="{% url 'teacher_create_class' %}" class="btn-accent btn-sm">Create a test class</a>
+      <p class="small mb-2" style="color:var(--muted);">No classes yet. Install curricula, then create or claim a section.</p>
+      <a href="{% url 'seed_curriculum' %}" class="btn-accent btn-sm">Install premade curricula</a>
       {% endfor %}
     </div>
 
@@ -72,7 +73,7 @@
         <span class="small" style="color:var(--muted);">{{ row.graded }} graded</span>
       </div>
       {% empty %}
-      <p class="small mb-0" style="color:var(--muted);">Enroll students from a class page after you create one.</p>
+      <p class="small mb-0" style="color:var(--muted);">Enroll students from a class page.</p>
       {% endfor %}
     </div>
   </div>
@@ -108,11 +109,10 @@
     <div class="card-dark">
       <h2 class="h6 mb-2">Quick links</h2>
       <div class="d-grid gap-2">
+        <a href="{% url 'courses' %}" class="btn-ghost-dark text-start">Course library</a>
+        <a href="{% url 'seed_curriculum' %}" class="btn-ghost-dark text-start">Install premade curricula</a>
         <a href="{% url 'create_assignment' %}" class="btn-ghost-dark text-start">New assignment</a>
-        <a href="{% url 'create_lesson' %}" class="btn-ghost-dark text-start">New lesson / video</a>
-        <a href="{% url 'create_announcement' %}" class="btn-ghost-dark text-start">School announcement</a>
         <a href="{% url 'teacher_settings' %}" class="btn-ghost-dark text-start">Chat &amp; feature settings</a>
-        <a href="{% url 'seed_demo' %}" class="btn-ghost-dark text-start">Load demo data</a>
       </div>
     </div>
   </div>
