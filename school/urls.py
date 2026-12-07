@@ -25,6 +25,7 @@ urlpatterns = [
     path('dashboard/', dashboard, name='dashboard'),
     path('courses/', course_library, name='courses'),
     path('catalog/', course_library, name='catalog'),
+    path('setup/migrate/', setup_views.migrate_status, name='setup_migrate'),
     path('setup/seed-demo/', views.seed_demo_view, name='seed_demo'),
     path('setup/seed-catalog/', seed_catalog_view, name='seed_catalog'),
     path('setup/seed-curriculum/', seed_curriculum_view, name='seed_curriculum'),
