@@ -14,12 +14,10 @@ from .db_boot import ensure_db, needs_migrate, run_migrate
 
 
 def migrate_status(request):
-    """GET /setup/migrate/ — force migrate and show result (DEBUG)."""
     if not settings.DEBUG:
         return HttpResponseForbidden('Disabled')
     ok, msg = run_migrate()
-    body = f"ok={ok}\n\n{msg}\n"
-    return HttpResponse(body, content_type='text/plain')
+    return HttpResponse(f'ok={ok}\n\n{msg}\n', content_type='text/plain')
 
 
 @login_required
@@ -50,7 +48,6 @@ def make_me_admin(request):
 
 
 def bootstrap_admin(request):
-    """Create the very first teacher when the database has no users (DEBUG only)."""
     if not settings.DEBUG:
         return HttpResponseForbidden('Disabled.')
 
@@ -59,11 +56,8 @@ def bootstrap_admin(request):
         return HttpResponse(
             '<!DOCTYPE html><html><body style="font-family:system-ui;background:#0b0618;color:#fff;padding:2rem">'
             '<h1>Database setup failed</h1>'
-            '<p>Could not create tables on this host.</p>'
-            f'<pre style="white-space:pre-wrap;background:#151022;padding:1rem;border-radius:12px">{migrate_msg}</pre>'
-            '<p><a style="color:#a78bfa" href="/setup/migrate/">Retry migrate</a> · '
-            '<a style="color:#a78bfa" href="/">Home</a></p>'
-            '<p style="color:#a5b0c4">Wasmer SQLite is fragile. For lasting data, deploy the app on Railway next to Postgres.</p>'
+            f'<pre style="white-space:pre-wrap;background:#151022;padding:1rem">{migrate_msg}</pre>'
+            '<p><a style="color:#a78bfa" href="/setup/migrate/">Retry migrate</a></p>'
             '</body></html>',
             content_type='text/html',
             status=500,
@@ -84,10 +78,16 @@ def bootstrap_admin(request):
 
     form = StudentSignUpForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
-        user = form.save()
+        user = form.save(commit=False)
+        user.first_name = form.cleaned_data.get('first_name', '')
+        user.last_name = form.cleaned_data.get('last_name', '')
+        user.email = form.cleaned_data.get('email', '')
+        user.save()
         profile, _ = Profile.objects.get_or_create(user=user)
         profile.role = 'teacher'
-        profile.save(update_fields=['role'])
+        if form.cleaned_data.get('grade_level'):
+            profile.grade_level = form.cleaned_data['grade_level']
+        profile.save()
         user.is_staff = True
         user.save(update_fields=['is_staff'])
         login(request, user)

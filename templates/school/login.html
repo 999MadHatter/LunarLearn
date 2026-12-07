@@ -5,15 +5,25 @@
   <div class="auth-card">
     <h1>Welcome back</h1>
     <p class="sub">Sign in to Subject for Virtual Anderson Prep</p>
-    <form method="post" action="">{% csrf_token %}
-      {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-danger py-2 small">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+      {% endif %}
       <div class="mb-3">
         <label class="form-label">Username</label>
         {{ form.username }}
+        {% for error in form.username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
       </div>
       <div class="mb-4">
         <label class="form-label">Password</label>
         {{ form.password }}
+        {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
       </div>
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit" class="btn-primary-s w-100 text-center" style="border:none;width:100%;">Sign in</button>
